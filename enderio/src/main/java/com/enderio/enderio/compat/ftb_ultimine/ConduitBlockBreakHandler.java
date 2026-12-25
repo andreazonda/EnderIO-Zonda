@@ -3,6 +3,7 @@ package com.enderio.enderio.compat.ftb_ultimine;
 import com.enderio.enderio.api.conduits.Conduit;
 import com.enderio.enderio.client.content.conduits.model.facades.FacadeUtil;
 import com.enderio.enderio.content.conduits.bundle.ConduitBundleBlockEntity;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.init.EIOBlocks;
 import dev.ftb.mods.ftbultimine.api.blockbreaking.BlockBreakHandler;
 import dev.ftb.mods.ftbultimine.api.shape.Shape;
@@ -47,7 +48,7 @@ public enum ConduitBlockBreakHandler implements BlockBreakHandler {
             if (conduitBundle.hasFacade() && FacadeUtil.areFacadesVisible(player)) {
                 breakOperations.put(player, new FacadeBreakOperation(conduitBundle.getFacadeBlock()));
             } else {
-                Holder<Conduit<?, ?>> conduit = conduitBundle.getShape().getConduit(originPos, hitResult);
+                Holder<Conduit<?, ?>> conduit = conduitBundle.getShape().getConduit(originPos, hitResult, ConduitDisplay.visibleTo(player));
                 if (conduit == null) {
                     return Result.FAIL;
                 }

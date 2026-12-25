@@ -19,11 +19,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public abstract class AbstractFilterItem<T> extends Item implements FilterMenuProvider {
 
@@ -66,6 +68,12 @@ public abstract class AbstractFilterItem<T> extends Item implements FilterMenuPr
 
     @Override
     public void openMenu(ServerPlayer player, IItemHandlerModifiable itemHandler, int slot, @Nullable Runnable goBackRunnable) {
+        openMenu(player, itemHandler, slot, () -> null, goBackRunnable);
+    }
+
+    @Override
+    public void openMenu(ServerPlayer player, IItemHandlerModifiable itemHandler, int slot,
+            Supplier<@Nullable IItemHandler> connectedInventory, @Nullable Runnable goBackRunnable) {
         var filterStack = itemHandler.getStackInSlot(slot);
 
         player.openMenu(new MenuProvider() {
@@ -77,7 +85,7 @@ public abstract class AbstractFilterItem<T> extends Item implements FilterMenuPr
             @Override
             public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
                 return AbstractFilterItem.this.createMenu(containerId, inventory,
-                    new AbstractFilterMenu.InventoryFilterAccess(filterStack, itemHandler, slot, goBackRunnable));
+                    new AbstractFilterMenu.InventoryFilterAccess(filterStack, itemHandler, slot, connectedInventory, goBackRunnable));
             }
 
             public boolean shouldTriggerClientSideContainerClosingOnOpen() {

@@ -62,6 +62,12 @@ public class LimitedItemFilterItem extends AbstractFilterItem<LimitedItemFilter>
             tooltipComponents.add(FiltersLang.FILTER_IGNORE_COMPONENTS);
         }
 
+        tooltipComponents.add(filter.shouldMatchTags() ? FiltersLang.FILTER_MATCH_ITEM_TAGS : FiltersLang.FILTER_IGNORE_ITEM_TAGS);
+
+        if (filter.isSticky()) {
+            tooltipComponents.add(FiltersLang.FILTER_STICKY);
+        }
+
         tooltipComponents.add(FiltersLang.DAMAGE_FILTER_MODE.copy().append(" - ").append(filter.damageFilterMode().getComponent()));
     }
 }

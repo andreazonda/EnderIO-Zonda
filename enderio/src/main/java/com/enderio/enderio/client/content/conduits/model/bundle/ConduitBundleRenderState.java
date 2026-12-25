@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public class ConduitBundleRenderState {
     public static final ModelProperty<ConduitBundleRenderState> PROPERTY = new ModelProperty<>();
@@ -91,8 +92,11 @@ public class ConduitBundleRenderState {
         return conduitsByDirection.getOrDefault(side, List.of());
     }
 
-    public boolean isConnectionEndpoint(Direction side) {
-        return !conduitConnections.get(side).isEmpty();
+    /**
+     * @param filter the conduits to consider.
+     */
+    public boolean isConnectionEndpoint(Direction side, Predicate<Holder<Conduit<?, ?>>> filter) {
+        return conduitConnections.get(side).keySet().stream().anyMatch(filter);
     }
 
     public ConduitConnectionRenderState getConnectionState(Direction side, Holder<Conduit<?, ?>> conduit) {

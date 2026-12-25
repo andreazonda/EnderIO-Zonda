@@ -26,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -232,8 +233,11 @@ public class ConduitMenu extends BaseEnderMenu {
             var stack = conduitInventory.getStackInSlot(slot);
             var menuProvider = stack.getCapability(EnderIOCapabilities.FILTER_MENU_PROVIDER);
             if (menuProvider != null) {
-                menuProvider.openMenu(serverPlayer, conduitInventory, slot, () -> openConduitMenu(serverPlayer,
-                        (ConduitBundleBlockEntity) connectionAccessor, side, conduit));
+                menuProvider.openMenu(serverPlayer, conduitInventory, slot,
+                        () -> serverPlayer.level()
+                                .getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(side), side.getOpposite()),
+                        () -> openConduitMenu(serverPlayer, (ConduitBundleBlockEntity) connectionAccessor, side,
+                                conduit));
             }
         } else {
             PacketDistributor.sendToServer(new ServerboundOpenConduitFilterMenu(containerId, slot));

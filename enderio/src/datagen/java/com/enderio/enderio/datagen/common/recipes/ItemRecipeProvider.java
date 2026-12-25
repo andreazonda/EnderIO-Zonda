@@ -151,6 +151,31 @@ public class ItemRecipeProvider extends SubRecipeProvider {
                 .unlockedBy("has_ingredient", has(EIOItems.LIMITED_ITEM_FILTER))
                 .save(recipeOutput, EnderIO.rl("erase_limited_item_filter"));
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, EIOItems.EXISTING_ITEM_FILTER)
+                .requires(EIOItems.EXISTING_ITEM_FILTER)
+                .unlockedBy("has_ingredient", has(EIOItems.EXISTING_ITEM_FILTER))
+                .save(recipeOutput, EnderIO.rl("erase_existing_item_filter"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, EIOItems.MOD_ID_ITEM_FILTER)
+                .requires(EIOItems.MOD_ID_ITEM_FILTER)
+                .unlockedBy("has_ingredient", has(EIOItems.MOD_ID_ITEM_FILTER))
+                .save(recipeOutput, EnderIO.rl("erase_mod_id_item_filter"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, EIOItems.POWER_ITEM_FILTER)
+                .requires(EIOItems.POWER_ITEM_FILTER)
+                .unlockedBy("has_ingredient", has(EIOItems.POWER_ITEM_FILTER))
+                .save(recipeOutput, EnderIO.rl("erase_power_item_filter"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, EIOItems.ENCHANTMENT_ITEM_FILTER)
+                .requires(EIOItems.ENCHANTMENT_ITEM_FILTER)
+                .unlockedBy("has_ingredient", has(EIOItems.ENCHANTMENT_ITEM_FILTER))
+                .save(recipeOutput, EnderIO.rl("erase_enchantment_item_filter"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, EIOItems.BIG_ENCHANTMENT_ITEM_FILTER)
+                .requires(EIOItems.BIG_ENCHANTMENT_ITEM_FILTER)
+                .unlockedBy("has_ingredient", has(EIOItems.BIG_ENCHANTMENT_ITEM_FILTER))
+                .save(recipeOutput, EnderIO.rl("erase_big_enchantment_item_filter"));
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, EIOItems.BASIC_FLUID_FILTER)
                 .requires(EIOItems.BASIC_FLUID_FILTER)
                 .unlockedBy("has_ingredient", has(EIOItems.BASIC_FLUID_FILTER))

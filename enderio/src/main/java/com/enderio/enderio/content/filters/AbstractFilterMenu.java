@@ -12,11 +12,13 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 public abstract class AbstractFilterMenu<T> extends BaseEnderMenu {
 
@@ -84,6 +86,15 @@ public abstract class AbstractFilterMenu<T> extends BaseEnderMenu {
         setFilterStack(modifier.apply(getFilterStack()));
     }
 
+    /**
+     * @return the inventory being filtered, or null if the filter isn't installed next to one.
+     */
+    @Nullable
+    @UseOnly(LogicalSide.SERVER)
+    protected IItemHandler getConnectedInventory() {
+        return Objects.requireNonNull(filterAccess).getConnectedInventory();
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return player.level().isClientSide() || Objects.requireNonNull(filterAccess).stillValid(player);
@@ -146,6 +157,11 @@ public abstract class AbstractFilterMenu<T> extends BaseEnderMenu {
         boolean stillValid(Player player);
 
         boolean goBack();
+
+        @Nullable
+        default IItemHandler getConnectedInventory() {
+            return null;
+        }
     }
 
     public static final class HandFilterAccess implements FilterAccess {
@@ -183,13 +199,15 @@ public abstract class AbstractFilterMenu<T> extends BaseEnderMenu {
         private ItemStack stack;
         private final IItemHandlerModifiable itemHandler;
         private final int slot;
+        private final Supplier<@Nullable IItemHandler> connectedInventory;
         private final @Nullable Runnable goBackRunnable;
 
         public InventoryFilterAccess(ItemStack stack, IItemHandlerModifiable itemHandler, int slot,
-                @Nullable Runnable goBackRunnable) {
+                Supplier<@Nullable IItemHandler> connectedInventory, @Nullable Runnable goBackRunnable) {
             this.stack = stack;
             this.itemHandler = itemHandler;
             this.slot = slot;
+            this.connectedInventory = connectedInventory;
             this.goBackRunnable = goBackRunnable;
         }
 
@@ -209,6 +227,12 @@ public abstract class AbstractFilterMenu<T> extends BaseEnderMenu {
         @Override
         public boolean stillValid(Player player) {
             return itemHandler.getStackInSlot(slot).equals(stack);
+        }
+
+        @Override
+        @Nullable
+        public IItemHandler getConnectedInventory() {
+            return connectedInventory.get();
         }
 
         @Override

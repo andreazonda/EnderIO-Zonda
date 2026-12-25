@@ -19,7 +19,8 @@ import java.util.List;
 import java.util.Objects;
 
 public record EnderItemFilter(NonNullList<ItemStack> matches, boolean isDenyList, boolean shouldCompareComponents,
-        DamageFilterMode damageFilterMode) implements ItemFilter, TooltipComponent {
+        DamageFilterMode damageFilterMode, boolean shouldMatchTags, boolean isSticky)
+        implements ItemFilter, TooltipComponent {
 
     public static final EnderItemFilter EMPTY = new EnderItemFilter(0);
 
@@ -31,28 +32,37 @@ public record EnderItemFilter(NonNullList<ItemStack> matches, boolean isDenyList
                     Codec.BOOL.optionalFieldOf("isInvert", false).forGetter(EnderItemFilter::isDenyList),
                     Codec.BOOL.optionalFieldOf("isNbt", false).forGetter(EnderItemFilter::shouldCompareComponents),
                     DamageFilterMode.CODEC.optionalFieldOf("damageMode", DamageFilterMode.IGNORE)
-                            .forGetter(EnderItemFilter::damageFilterMode))
+                            .forGetter(EnderItemFilter::damageFilterMode),
+                    Codec.BOOL.optionalFieldOf("shouldMatchTags", false).forGetter(EnderItemFilter::shouldMatchTags),
+                    Codec.BOOL.optionalFieldOf("isSticky", false).forGetter(EnderItemFilter::isSticky))
             .apply(componentInstance, EnderItemFilter::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, EnderItemFilter> STREAM_CODEC = StreamCodec.composite(
             ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(256)), EnderItemFilter::matches,
             ByteBufCodecs.BOOL, EnderItemFilter::isDenyList, ByteBufCodecs.BOOL,
             EnderItemFilter::shouldCompareComponents, DamageFilterMode.STREAM_CODEC, EnderItemFilter::damageFilterMode,
+            ByteBufCodecs.BOOL, EnderItemFilter::shouldMatchTags, ByteBufCodecs.BOOL, EnderItemFilter::isSticky,
             EnderItemFilter::new);
 
     public EnderItemFilter(int size) {
-        this(NonNullList.withSize(size, ItemStack.EMPTY), false, false, DamageFilterMode.IGNORE);
+        this(size, false, false, DamageFilterMode.IGNORE);
     }
 
     public EnderItemFilter(int size, boolean isDenyList, boolean shouldCompareComponents,
             DamageFilterMode damageFilterMode) {
-        this(NonNullList.withSize(size, ItemStack.EMPTY), isDenyList, shouldCompareComponents, damageFilterMode);
+        this(NonNullList.withSize(size, ItemStack.EMPTY), isDenyList, shouldCompareComponents, damageFilterMode, false,
+                false);
     }
 
     public EnderItemFilter(List<ItemStack> matches, boolean isDenyList, boolean shouldCompareComponents,
             DamageFilterMode damageFilterMode) {
+        this(matches, isDenyList, shouldCompareComponents, damageFilterMode, false, false);
+    }
+
+    public EnderItemFilter(List<ItemStack> matches, boolean isDenyList, boolean shouldCompareComponents,
+            DamageFilterMode damageFilterMode, boolean shouldMatchTags, boolean isSticky) {
         this(NonNullList.withSize(matches.size(), ItemStack.EMPTY), isDenyList, shouldCompareComponents,
-                damageFilterMode);
+                damageFilterMode, shouldMatchTags, isSticky);
 
         for (int i = 0; i < matches.size(); i++) {
             this.matches.set(i, matches.get(i));
@@ -70,14 +80,42 @@ public record EnderItemFilter(NonNullList<ItemStack> matches, boolean isDenyList
                 continue;
             }
 
-            if (ItemStack.isSameItem(match, itemStack)) {
-                if (!shouldCompareComponents || ItemFilterUtils.doComponentsMatch(match, itemStack)) {
-                    return isDenyList ? ItemStack.EMPTY : itemStack;
-                }
+            if (ItemFilterUtils.doItemsMatch(match, itemStack, shouldCompareComponents, shouldMatchTags)) {
+                return isDenyList ? ItemStack.EMPTY : itemStack;
             }
         }
 
         return isDenyList ? itemStack : ItemStack.EMPTY;
+    }
+
+    public EnderItemFilter withMatches(List<ItemStack> matches) {
+        return new EnderItemFilter(matches, isDenyList, shouldCompareComponents, damageFilterMode, shouldMatchTags,
+                isSticky);
+    }
+
+    public EnderItemFilter withDenyList(boolean isDenyList) {
+        return new EnderItemFilter(matches, isDenyList, shouldCompareComponents, damageFilterMode, shouldMatchTags,
+                isSticky);
+    }
+
+    public EnderItemFilter withCompareComponents(boolean shouldCompareComponents) {
+        return new EnderItemFilter(matches, isDenyList, shouldCompareComponents, damageFilterMode, shouldMatchTags,
+                isSticky);
+    }
+
+    public EnderItemFilter withDamageFilterMode(DamageFilterMode damageFilterMode) {
+        return new EnderItemFilter(matches, isDenyList, shouldCompareComponents, damageFilterMode, shouldMatchTags,
+                isSticky);
+    }
+
+    public EnderItemFilter withMatchTags(boolean shouldMatchTags) {
+        return new EnderItemFilter(matches, isDenyList, shouldCompareComponents, damageFilterMode, shouldMatchTags,
+                isSticky);
+    }
+
+    public EnderItemFilter withSticky(boolean isSticky) {
+        return new EnderItemFilter(matches, isDenyList, shouldCompareComponents, damageFilterMode, shouldMatchTags,
+                isSticky);
     }
 
     @Override
@@ -94,11 +132,13 @@ public record EnderItemFilter(NonNullList<ItemStack> matches, boolean isDenyList
         return isDenyList == other.isDenyList &&
             shouldCompareComponents == other.shouldCompareComponents &&
             damageFilterMode == other.damageFilterMode &&
+            shouldMatchTags == other.shouldMatchTags &&
+            isSticky == other.isSticky &&
             EqualityUtil.areListsEqual(matches, other.matches, ItemStack::matches);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(EqualityUtil.hashListContents(matches, ItemStack::hashItemAndComponents), isDenyList, shouldCompareComponents, damageFilterMode);
+        return Objects.hash(EqualityUtil.hashListContents(matches, ItemStack::hashItemAndComponents), isDenyList, shouldCompareComponents, damageFilterMode, shouldMatchTags, isSticky);
     }
 }

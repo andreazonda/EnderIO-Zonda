@@ -3,6 +3,7 @@ package com.enderio.enderio.compat.ftb_ultimine;
 import com.enderio.enderio.api.conduits.Conduit;
 import com.enderio.enderio.client.content.conduits.model.facades.FacadeUtil;
 import com.enderio.enderio.content.conduits.bundle.ConduitBundleBlockEntity;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.init.EIOBlocks;
 import dev.ftb.mods.ftbultimine.api.blockselection.BlockSelectionHandler;
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public enum ConduitBlockSelectionHandler implements BlockSelectionHandler {
         HitResult hitResult = player.pick(player.blockInteractionRange() + 5, 1, false);
 
         // We're breaking a conduit, make sure the network is shared
-        Holder<Conduit<?, ?>> conduit = origConduitBundle.getShape().getConduit(origPos, hitResult);
+        Holder<Conduit<?, ?>> conduit = origConduitBundle.getShape().getConduit(origPos, hitResult, ConduitDisplay.visibleTo(player));
         if (conduit == null) {
             return Result.FALSE;
         }

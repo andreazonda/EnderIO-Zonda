@@ -35,6 +35,9 @@ public class ModdedConduitsLanguageProvider extends LanguageProvider {
         add(MekanismModule.PRESSURIZED_CHEMICAL, "Pressurized Chemical Conduit");
         add(MekanismModule.ENDER_CHEMICAL, "Ender Chemical Conduit");
 
+        add("conduit_type.enderio.chemical", "Chemical");
+        add("conduit_type.enderio.heat", "Heat");
+
         // GUI
         add(MekanismModule.CHEMICAL_CONDUIT_CHANGE_FLUID1, "Locked Chemical:");
         add(MekanismModule.CHEMICAL_CONDUIT_CHANGE_FLUID2, "Click to reset!");
@@ -45,11 +48,13 @@ public class ModdedConduitsLanguageProvider extends LanguageProvider {
         // Conduits
         add(AE2ConduitsModule.NORMAL, "ME Conduit");
         add(AE2ConduitsModule.DENSE, "Dense ME Conduit");
+        add("conduit_type.enderio.me", "ME");
     }
     
     private void addRefinedStorageTranslations() {
         // Conduits
         add(RefinedStorageCommonModule.ConduitKeys.RS, "Refined Storage Conduit");
+        add("conduit_type.enderio.rs", "Refined Storage");
     }
 
     private void add(ResourceKey<Conduit<?, ?>> key, String translation) {

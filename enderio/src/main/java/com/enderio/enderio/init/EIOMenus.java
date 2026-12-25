@@ -8,8 +8,16 @@ import com.enderio.enderio.content.filters.fluid.EnderFluidFilterItem;
 import com.enderio.enderio.content.filters.fluid.EnderFluidFilterMenu;
 import com.enderio.enderio.content.filters.item.general.EnderItemFilterItem;
 import com.enderio.enderio.content.filters.item.general.EnderItemFilterMenu;
+import com.enderio.enderio.content.filters.item.existing.ExistingItemFilterItem;
+import com.enderio.enderio.content.filters.item.existing.ExistingItemFilterMenu;
 import com.enderio.enderio.content.filters.item.limited.LimitedItemFilterItem;
 import com.enderio.enderio.content.filters.item.limited.LimitedItemFilterMenu;
+import com.enderio.enderio.content.filters.item.enchantment.EnchantmentItemFilterItem;
+import com.enderio.enderio.content.filters.item.enchantment.EnchantmentItemFilterMenu;
+import com.enderio.enderio.content.filters.item.mod_id.ModIdItemFilterItem;
+import com.enderio.enderio.content.filters.item.mod_id.ModIdItemFilterMenu;
+import com.enderio.enderio.content.filters.item.power.PowerItemFilterItem;
+import com.enderio.enderio.content.filters.item.power.PowerItemFilterMenu;
 import com.enderio.enderio.content.filters.redstone.RedstoneCountFilterMenu;
 import com.enderio.enderio.content.filters.redstone.RedstoneDoubleChannelFilterMenu;
 import com.enderio.enderio.content.filters.redstone.RedstoneTimerFilterMenu;
@@ -67,11 +75,29 @@ public class EIOMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<LimitedItemFilterMenu>> LIMITED_ITEM_FILTER = MENUS.register("limited_item_filter",
         LimitedItemFilterItem::openMenuClient);
 
+    public static final DeferredHolder<MenuType<?>, MenuType<ExistingItemFilterMenu>> EXISTING_ITEM_FILTER = MENUS.register("existing_item_filter",
+        ExistingItemFilterItem::openMenuClient);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ModIdItemFilterMenu>> MOD_ID_ITEM_FILTER = MENUS.register("mod_id_item_filter",
+        ModIdItemFilterItem::openMenuClient);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PowerItemFilterMenu>> POWER_ITEM_FILTER = MENUS.register("power_item_filter",
+        PowerItemFilterItem::openMenuClient);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnchantmentItemFilterMenu>> ENCHANTMENT_ITEM_FILTER = MENUS.register("enchantment_item_filter",
+        EnchantmentItemFilterItem.Type.NORMAL::openMenu);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnchantmentItemFilterMenu>> BIG_ENCHANTMENT_ITEM_FILTER = MENUS.register("big_enchantment_item_filter",
+        EnchantmentItemFilterItem.Type.BIG::openMenu);
+
     public static final DeferredHolder<MenuType<?>, MenuType<EnderFluidFilterMenu>> BASIC_FLUID_FILTER = MENUS.register("basic_fluid_filter",
         EnderFluidFilterItem.Type.BASIC::openMenu);
 
     public static final DeferredHolder<MenuType<?>, MenuType<EnderSoulFilterMenu>> BASIC_SOUL_FILTER = MENUS.register("basic_soul_filter",
         EnderSoulFilterItem.Type.BASIC::openMenu);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnderSoulFilterMenu>> BIG_SOUL_FILTER = MENUS.register("big_soul_filter",
+        EnderSoulFilterItem.Type.BIG::openMenu);
 
     public static final DeferredHolder<MenuType<?>, MenuType<RedstoneDoubleChannelFilterMenu>> REDSTONE_DOUBLE_CHANNEL_FILTER = MENUS.register(
         "redstone_and_filter", RedstoneDoubleChannelFilterMenu::factory);

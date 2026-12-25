@@ -234,14 +234,47 @@ public class EIOLanguageProvider extends LanguageProvider {
         add(ConduitLang.BLAST_RESIST_FACADE_TOOLTIP, "Hardened: Resists breaking and explosions");
 
         add(ConduitLang.CONDUIT_PROBE_MODE_TOOLTIP, "Mode %s");
-        add(ConduitLang.CONDUIT_PROBE_STATE_PROBE, "Contains copied conduit data:");
-        add(ConduitLang.CONDUIT_PROBE_STATE_COPY_PASTE, "Probe");
-        add(ConduitLang.CONDUIT_PROBE_CONTAINS_COPIED, "Copy/Paste");
+        add(ConduitLang.CONDUIT_PROBE_STATE_PROBE, "Probe");
+        add(ConduitLang.CONDUIT_PROBE_STATE_COPY_PASTE, "Copy/Paste");
+        add(ConduitLang.CONDUIT_PROBE_CONTAINS_COPIED, "Contains copied conduit data:");
         add(ConduitLang.CONDUIT_PROBE_MESSAGE_SWITCHED_MODE, "Switched conduit probe mode to %s");
         add(ConduitLang.CONDUIT_PROBE_MESSAGE_COPIED, "Copied data: %s");
         add(ConduitLang.CONDUIT_PROBE_MESSAGE_PASTED, "Pasted data: %s");
 
+        add(ConduitLang.PROBE_CONNECTED_TO, "%s connected to %s");
+        add(ConduitLang.PROBE_NO_CONNECTIONS, "%s has no external connections");
+        add(ConduitLang.PROBE_NETWORK, " - Network: %s conduits with %s external connections");
+        add(ConduitLang.PROBE_NETWORK_PARTIALLY_LOADED, " - Part of the network is not loaded");
+        add(ConduitLang.PROBE_INSERTS_INTO, " - Extracted resources will be inserted into:");
+        add(ConduitLang.PROBE_SAMPLE_INSERTS_INTO, " - %s will be inserted into:");
+        add(ConduitLang.PROBE_NO_TARGETS, " - Extracted resources have no valid outputs");
+        add(ConduitLang.PROBE_EXTRACTION_PAUSED, " - Extraction is paused by the redstone control");
+        add(ConduitLang.PROBE_RECEIVES_FROM, " - Can receive resources from:");
+        add(ConduitLang.PROBE_SAMPLE_RECEIVES_FROM, " - Can receive %s from:");
+        add(ConduitLang.PROBE_NO_SOURCES, " - Can not receive resources");
+        add(ConduitLang.PROBE_TARGET, "    %s at %s (priority %s, distance %s)");
+        add(ConduitLang.PROBE_ENERGY_STORED, " - Energy stored in connected blocks: %s / %s \u00B5I");
+        add(ConduitLang.PROBE_REDSTONE_CHANNEL, " - %s channel: signal level %s");
+        add(ConduitLang.PROBE_REDSTONE_READS, " - Reads signal level %s for the %s channel");
+        add(ConduitLang.PROBE_REDSTONE_STRONG, " - Provides strong signal level %s from the %s channel");
+        add(ConduitLang.PROBE_REDSTONE_WEAK, " - Provides weak signal level %s from the %s channel");
+
+        add(ConduitLang.DISPLAY_ALL, "All");
+        add(ConduitLang.DISPLAY_MESSAGE, "Displayed conduits: %s");
+        add(ConduitLang.DISPLAY_TOOLTIP, "Displayed conduits: %s");
+        add(ConduitLang.DISPLAY_HINT, "Shift and scroll to only show one type of conduit");
+        add("conduit_type.enderio.energy", "Energy");
+        add("conduit_type.enderio.fluid", "Fluid");
+        add("conduit_type.enderio.item", "Item");
+        add("conduit_type.enderio.redstone", "Redstone");
+
         add(ConduitLang.ITEM_FILTER_SLOT_TOOLTIP, "Item Filter Slot");
+        add(ConduitLang.UPGRADE_SLOT_TOOLTIP, "Upgrade Slot");
+        add(ConduitLang.UPGRADE_USE_HINT, "Goes in the upgrade slot of an item or fluid conduit connection");
+        add(ConduitLang.SPEED_UPGRADE_ITEMS_TOOLTIP, "Extracts %s more items/sec");
+        add(ConduitLang.SPEED_UPGRADE_FLUID_TOOLTIP, "Extracts %s mB/t more fluid");
+        add(ConduitLang.SPEED_DOWNGRADE_ITEMS_TOOLTIP, "Extracts at most %s items/network tick");
+        add(ConduitLang.SPEED_DOWNGRADE_FLUID_TOOLTIP, "Extracts fluid at %s%% speed");
         add(ConduitLang.REDSTONE_FILTER_SLOT_TOOLTIP, "Redstone Filter Slot");
         add(ConduitLang.FLUID_FILTER_SLOT_TOOLTIP, "Fluid Filter Slot");
     }
@@ -285,6 +318,32 @@ public class EIOLanguageProvider extends LanguageProvider {
         add(FiltersLang.FILTER_MATCH_TAGS, "Match NBT");
         add(FiltersLang.FILTER_IGNORE_TAGS, "Ignore NBT");
         add(FiltersLang.DAMAGE_FILTER_MODE, "Damage Filter");
+
+        add(FiltersLang.FILTER_MATCH_ITEM_TAGS, "Match Equivalent Items by Tag");
+        add(FiltersLang.FILTER_IGNORE_ITEM_TAGS, "Ignore Tags");
+        add(FiltersLang.FILTER_STICKY, "Sticky");
+        add(FiltersLang.FILTER_NOT_STICKY, "Not Sticky");
+        add(FiltersLang.FILTER_STICKY_DESCRIPTION, "Items that match a sticky insert filter are never sent anywhere else");
+
+        add(FiltersLang.POWER_LEVEL, "Stored Energy %s %s%%");
+        add(FiltersLang.POWER_STORED, "Stored Energy");
+        add(FiltersLang.POWER_COMPARISON_DESCRIPTION, "How to compare the stored energy");
+        add(FiltersLang.POWER_LEVEL_DESCRIPTION, "The percentage of the item's capacity to compare to");
+
+        add(FiltersLang.SNAPSHOT_USE_HINT, "Use on an inventory while crouching to add its contents");
+        add(FiltersLang.USING_SNAPSHOT, "Using Snapshot");
+        add(FiltersLang.USING_CONNECTED_INVENTORY, "Using Connected Inventory");
+        add(FiltersLang.SNAPSHOT, "Snapshot");
+        add(FiltersLang.SNAPSHOT_DESCRIPTION, "Remember the items in the connected inventory. Without a snapshot, its current contents are used as the filter.");
+        add(FiltersLang.SNAPSHOT_MERGE, "Merge");
+        add(FiltersLang.SNAPSHOT_MERGE_DESCRIPTION, "Add the items in the connected inventory to the snapshot");
+        add(FiltersLang.SNAPSHOT_CLEAR, "Clear");
+        add(FiltersLang.SNAPSHOT_CLEAR_DESCRIPTION, "Clear the snapshot");
+        add(FiltersLang.SNAPSHOT_UPDATED, "Filter updated");
+        add(FiltersLang.SNAPSHOT_NOT_UPDATED, "Filter not updated");
+        add(FiltersLang.SNAPSHOT_FULL, "Filter is full, some items may be missing");
+        add(FiltersLang.PREVIOUS_PAGE, "Previous Page");
+        add(FiltersLang.NEXT_PAGE, "Next Page");
 
         add(FiltersLang.GUI_FILTER, "Filter");
         add(FiltersLang.GUI_CONFIRM, "Confirm");
@@ -527,6 +586,8 @@ public class EIOLanguageProvider extends LanguageProvider {
         add(EIOItems.ELECTROMAGNET.get(), "Electromagnet");
         add(EIOItems.COLD_FIRE_IGNITER.get(), "Cold Fire Igniter");
         add(EIOItems.CONDUIT_PROBE.get(), "Conduit Probe");
+        add(EIOItems.EXTRACT_SPEED_UPGRADE.get(), "Extract Speed Upgrade");
+        add(EIOItems.EXTRACT_SPEED_DOWNGRADE.get(), "Extract Speed Downgrade");
 
         add(EIOItems.DARK_STEEL_SWORD.get(), "The Ender");
 
@@ -536,10 +597,16 @@ public class EIOLanguageProvider extends LanguageProvider {
         add(EIOItems.ADVANCED_ITEM_FILTER.get(), "Advanced Item Filter");
         add(EIOItems.BIG_ADVANCED_ITEM_FILTER.get(), "Big Advanced Item Filter");
         add(EIOItems.LIMITED_ITEM_FILTER.get(), "Limited Item Filter");
+        add(EIOItems.EXISTING_ITEM_FILTER.get(), "Existing Item Filter");
+        add(EIOItems.MOD_ID_ITEM_FILTER.get(), "Mod Item Filter");
+        add(EIOItems.POWER_ITEM_FILTER.get(), "Power Item Filter");
+        add(EIOItems.ENCHANTMENT_ITEM_FILTER.get(), "Enchantment Item Filter");
+        add(EIOItems.BIG_ENCHANTMENT_ITEM_FILTER.get(), "Big Enchantment Item Filter");
 
         add(EIOItems.BASIC_FLUID_FILTER.get(), "Basic Fluid Filter");
 
         add(EIOItems.BASIC_SOUL_FILTER.get(), "Basic Soul Filter");
+        add(EIOItems.BIG_SOUL_FILTER.get(), "Big Soul Filter");
 
         add(EIOItems.REDSTONE_FILTER_BASE.get(), "Redstone Filter Base");
         add(EIOItems.NOT_FILTER.get(), "Redstone NOT Filter");
@@ -752,6 +819,7 @@ public class EIOLanguageProvider extends LanguageProvider {
         add(KeymapHandler.ENDERIO_KEYBIND_CATEGORY, "EnderIO");
         add(KeymapHandler.TOGGLE_MAGNET_KEY.get().getName(), "Toggle Electromagnet");
         add(KeymapHandler.TRAVEL_STAFF_KEY.get().getName(), "Staff of Travelling");
+        add(KeymapHandler.CONDUIT_TOOL_MODE_KEY.get().getName(), "Yeta Wrench/Conduit Probe Mode");
     }
 
     private void addAdvancementsLang() {

@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Objects;
 
 // TODO: should tag comparison compare health?
-public record EnderSoulFilter(NonNullList<Soul> matches, boolean isDenyList, boolean shouldCompareTags)
+public record EnderSoulFilter(NonNullList<Soul> matches, boolean isDenyList, boolean shouldCompareTags, boolean isSticky)
     implements SoulFilter, TooltipComponent {
 
     public static final EnderSoulFilter EMPTY = new EnderSoulFilter(0);
@@ -30,7 +30,8 @@ public record EnderSoulFilter(NonNullList<Soul> matches, boolean isDenyList, boo
                     .fieldOf("entities")
                     .forGetter(EnderSoulFilter::matches),
                 Codec.BOOL.fieldOf("isInvert").forGetter(EnderSoulFilter::isDenyList),
-                Codec.BOOL.fieldOf("nbt").forGetter(EnderSoulFilter::shouldCompareTags))
+                Codec.BOOL.fieldOf("nbt").forGetter(EnderSoulFilter::shouldCompareTags),
+                Codec.BOOL.optionalFieldOf("isSticky", false).forGetter(EnderSoulFilter::isSticky))
             .apply(componentInstance, EnderSoulFilter::new));
 
     // @formatter:off
@@ -41,15 +42,21 @@ public record EnderSoulFilter(NonNullList<Soul> matches, boolean isDenyList, boo
         EnderSoulFilter::isDenyList,
         ByteBufCodecs.BOOL,
         EnderSoulFilter::shouldCompareTags,
+        ByteBufCodecs.BOOL,
+        EnderSoulFilter::isSticky,
         EnderSoulFilter::new);
     // @formatter:on
 
     public EnderSoulFilter(int size) {
-        this(NonNullList.withSize(size, Soul.EMPTY), false, false);
+        this(NonNullList.withSize(size, Soul.EMPTY), false, false, false);
     }
 
     public EnderSoulFilter(List<Soul> matches, boolean isDenyList, boolean shouldCompareTags) {
-        this(NonNullList.withSize(matches.size(), Soul.EMPTY), isDenyList, shouldCompareTags);
+        this(matches, isDenyList, shouldCompareTags, false);
+    }
+
+    public EnderSoulFilter(List<Soul> matches, boolean isDenyList, boolean shouldCompareTags, boolean isSticky) {
+        this(NonNullList.withSize(matches.size(), Soul.EMPTY), isDenyList, shouldCompareTags, isSticky);
 
         for (int i = 0; i < matches.size(); i++) {
             this.matches.set(i, matches.get(i));
@@ -100,6 +107,22 @@ public record EnderSoulFilter(NonNullList<Soul> matches, boolean isDenyList, boo
         return isDenyList;
     }
 
+    public EnderSoulFilter withMatches(List<Soul> matches) {
+        return new EnderSoulFilter(matches, isDenyList, shouldCompareTags, isSticky);
+    }
+
+    public EnderSoulFilter withDenyList(boolean isDenyList) {
+        return new EnderSoulFilter(matches, isDenyList, shouldCompareTags, isSticky);
+    }
+
+    public EnderSoulFilter withCompareTags(boolean shouldCompareTags) {
+        return new EnderSoulFilter(matches, isDenyList, shouldCompareTags, isSticky);
+    }
+
+    public EnderSoulFilter withSticky(boolean isSticky) {
+        return new EnderSoulFilter(matches, isDenyList, shouldCompareTags, isSticky);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -107,11 +130,12 @@ public record EnderSoulFilter(NonNullList<Soul> matches, boolean isDenyList, boo
         EnderSoulFilter that = (EnderSoulFilter) o;
         return isDenyList == that.isDenyList &&
                 shouldCompareTags == that.shouldCompareTags &&
+                isSticky == that.isSticky &&
                 Objects.equals(matches, that.matches);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(matches, isDenyList, shouldCompareTags);
+        return Objects.hash(matches, isDenyList, shouldCompareTags, isSticky);
     }
 }

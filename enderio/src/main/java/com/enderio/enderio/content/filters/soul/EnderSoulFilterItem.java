@@ -1,10 +1,12 @@
 package com.enderio.enderio.content.filters.soul;
 
 import com.enderio.core.annotations.UseOnly;
+import com.enderio.enderio.api.filter.ItemFilter;
 import com.enderio.enderio.api.filter.SoulFilter;
 import com.enderio.enderio.content.filters.AbstractFilterItem;
 import com.enderio.enderio.content.filters.AbstractFilterMenu;
 import com.enderio.enderio.content.filters.FiltersLang;
+import com.enderio.enderio.content.filters.item.soul.SoulItemFilter;
 import com.enderio.enderio.init.EIODataComponents;
 import com.enderio.enderio.init.EIOMenus;
 import net.minecraft.core.component.DataComponentType;
@@ -25,6 +27,9 @@ public class EnderSoulFilterItem extends AbstractFilterItem<EnderSoulFilter> {
 
     public static final ICapabilityProvider<ItemStack, Void, SoulFilter> ENTITY_FILTER_PROVIDER = (stack, v) -> stack
             .getOrDefault(EIODataComponents.SOUL_FILTER, EnderSoulFilter.EMPTY);
+
+    public static final ICapabilityProvider<ItemStack, Void, ItemFilter> ITEM_FILTER_PROVIDER = (stack,
+            v) -> new SoulItemFilter(stack.getOrDefault(EIODataComponents.SOUL_FILTER, EnderSoulFilter.EMPTY));
 
     private final Type type;
 
@@ -66,10 +71,14 @@ public class EnderSoulFilterItem extends AbstractFilterItem<EnderSoulFilter> {
                 tooltipComponents.add(FiltersLang.FILTER_IGNORE_TAGS);
             }
         }
+
+        if (filter.isSticky()) {
+            tooltipComponents.add(FiltersLang.FILTER_STICKY);
+        }
     }
 
     public enum Type {
-        BASIC(() -> EIOMenus.BASIC_SOUL_FILTER, 1, true);
+        BASIC(() -> EIOMenus.BASIC_SOUL_FILTER, 1, true), BIG(() -> EIOMenus.BIG_SOUL_FILTER, 4, true);
 
         private final Supplier<Supplier<MenuType<EnderSoulFilterMenu>>> menuType;
         private final int rowCount;

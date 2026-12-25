@@ -15,6 +15,7 @@ import com.enderio.enderio.content.conduits.type.energy.EnergyConduit;
 import com.enderio.enderio.content.conduits.type.energy.EnergyConduitConnectionConfig;
 import com.enderio.enderio.content.conduits.type.fluid.FluidConduit;
 import com.enderio.enderio.content.conduits.type.fluid.FluidConduitConnectionConfig;
+import com.enderio.enderio.content.conduits.type.fluid.FluidConduitNodeData;
 import com.enderio.enderio.content.conduits.type.fluid.FluidConduitTicker;
 import com.enderio.enderio.content.conduits.type.item.ItemConduit;
 import com.enderio.enderio.content.conduits.type.item.ItemConduitConnectionConfig;
@@ -111,6 +112,9 @@ public class EIOConduitTypes {
 
         public static final Supplier<NodeDataType<ItemConduitNodeData>> ITEM = NODE_DATA_TYPES.register("item",
                 () -> ItemConduitNodeData.TYPE);
+
+        public static final Supplier<NodeDataType<FluidConduitNodeData>> FLUID = NODE_DATA_TYPES.register("fluid",
+                () -> FluidConduitNodeData.TYPE);
     }
 
     public static class ContextTypes {

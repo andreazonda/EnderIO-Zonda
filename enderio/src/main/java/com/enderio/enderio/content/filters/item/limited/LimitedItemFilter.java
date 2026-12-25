@@ -32,7 +32,8 @@ import java.util.Objects;
  * retains {@code limit} of that item.
  */
 public record LimitedItemFilter(NonNullList<ItemStack> matches, boolean shouldCompareComponents,
-        DamageFilterMode damageFilterMode) implements ItemFilter, TooltipComponent {
+        DamageFilterMode damageFilterMode, boolean shouldMatchTags, boolean isSticky)
+        implements ItemFilter, TooltipComponent {
 
     public static final int SLOT_COUNT = 18;
 
@@ -44,22 +45,32 @@ public record LimitedItemFilter(NonNullList<ItemStack> matches, boolean shouldCo
                     .forGetter(LimitedItemFilter::matches),
                     Codec.BOOL.optionalFieldOf("isNbt", false).forGetter(LimitedItemFilter::shouldCompareComponents),
                     DamageFilterMode.CODEC.optionalFieldOf("damageMode", DamageFilterMode.IGNORE)
-                            .forGetter(LimitedItemFilter::damageFilterMode))
+                            .forGetter(LimitedItemFilter::damageFilterMode),
+                    Codec.BOOL.optionalFieldOf("shouldMatchTags", false).forGetter(LimitedItemFilter::shouldMatchTags),
+                    Codec.BOOL.optionalFieldOf("isSticky", false).forGetter(LimitedItemFilter::isSticky))
             .apply(instance, LimitedItemFilter::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, LimitedItemFilter> STREAM_CODEC = StreamCodec.composite(
             ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(256)), LimitedItemFilter::matches,
             ByteBufCodecs.BOOL, LimitedItemFilter::shouldCompareComponents,
             DamageFilterMode.STREAM_CODEC, LimitedItemFilter::damageFilterMode,
+            ByteBufCodecs.BOOL, LimitedItemFilter::shouldMatchTags,
+            ByteBufCodecs.BOOL, LimitedItemFilter::isSticky,
             LimitedItemFilter::new);
 
     public LimitedItemFilter(int size) {
-        this(NonNullList.withSize(size, ItemStack.EMPTY), false, DamageFilterMode.IGNORE);
+        this(NonNullList.withSize(size, ItemStack.EMPTY), false, DamageFilterMode.IGNORE, false, false);
     }
 
     public LimitedItemFilter(List<ItemStack> matches, boolean shouldCompareComponents,
             DamageFilterMode damageFilterMode) {
-        this(NonNullList.withSize(matches.size(), ItemStack.EMPTY), shouldCompareComponents, damageFilterMode);
+        this(matches, shouldCompareComponents, damageFilterMode, false, false);
+    }
+
+    public LimitedItemFilter(List<ItemStack> matches, boolean shouldCompareComponents,
+            DamageFilterMode damageFilterMode, boolean shouldMatchTags, boolean isSticky) {
+        this(NonNullList.withSize(matches.size(), ItemStack.EMPTY), shouldCompareComponents, damageFilterMode,
+                shouldMatchTags, isSticky);
 
         for (int i = 0; i < matches.size(); i++) {
             this.matches.set(i, matches.get(i));
@@ -83,11 +94,7 @@ public record LimitedItemFilter(NonNullList<ItemStack> matches, boolean shouldCo
                 continue;
             }
 
-            if (!ItemStack.isSameItem(match, stack)) {
-                continue;
-            }
-
-            if (shouldCompareComponents && !ItemFilterUtils.doComponentsMatch(match, stack)) {
+            if (!ItemFilterUtils.doItemsMatch(match, stack, shouldCompareComponents, shouldMatchTags)) {
                 continue;
             }
 
@@ -102,10 +109,9 @@ public record LimitedItemFilter(NonNullList<ItemStack> matches, boolean shouldCo
             int currentCount = 0;
             for (int i = 0; i < targetContext.target().getSlots(); i++) {
                 ItemStack inSlot = targetContext.target().getStackInSlot(i);
-                if (!inSlot.isEmpty() && ItemStack.isSameItem(match, inSlot)) {
-                    if (!shouldCompareComponents || ItemFilterUtils.doComponentsMatch(match, inSlot)) {
-                        currentCount += inSlot.getCount();
-                    }
+                if (!inSlot.isEmpty()
+                        && ItemFilterUtils.doItemsMatch(match, inSlot, shouldCompareComponents, shouldMatchTags)) {
+                    currentCount += inSlot.getCount();
                 }
             }
 
@@ -124,6 +130,26 @@ public record LimitedItemFilter(NonNullList<ItemStack> matches, boolean shouldCo
         return ItemStack.EMPTY;
     }
 
+    public LimitedItemFilter withMatches(List<ItemStack> matches) {
+        return new LimitedItemFilter(matches, shouldCompareComponents, damageFilterMode, shouldMatchTags, isSticky);
+    }
+
+    public LimitedItemFilter withCompareComponents(boolean shouldCompareComponents) {
+        return new LimitedItemFilter(matches, shouldCompareComponents, damageFilterMode, shouldMatchTags, isSticky);
+    }
+
+    public LimitedItemFilter withDamageFilterMode(DamageFilterMode damageFilterMode) {
+        return new LimitedItemFilter(matches, shouldCompareComponents, damageFilterMode, shouldMatchTags, isSticky);
+    }
+
+    public LimitedItemFilter withMatchTags(boolean shouldMatchTags) {
+        return new LimitedItemFilter(matches, shouldCompareComponents, damageFilterMode, shouldMatchTags, isSticky);
+    }
+
+    public LimitedItemFilter withSticky(boolean isSticky) {
+        return new LimitedItemFilter(matches, shouldCompareComponents, damageFilterMode, shouldMatchTags, isSticky);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -137,11 +163,13 @@ public record LimitedItemFilter(NonNullList<ItemStack> matches, boolean shouldCo
         LimitedItemFilter other = (LimitedItemFilter) o;
         return shouldCompareComponents == other.shouldCompareComponents &&
             damageFilterMode == other.damageFilterMode &&
+            shouldMatchTags == other.shouldMatchTags &&
+            isSticky == other.isSticky &&
             EqualityUtil.areListsEqual(matches, other.matches, ItemStack::matches);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(EqualityUtil.hashListContents(matches, ItemStack::hashItemAndComponents), shouldCompareComponents, damageFilterMode);
+        return Objects.hash(EqualityUtil.hashListContents(matches, ItemStack::hashItemAndComponents), shouldCompareComponents, damageFilterMode, shouldMatchTags, isSticky);
     }
 }

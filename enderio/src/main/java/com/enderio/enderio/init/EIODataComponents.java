@@ -12,7 +12,11 @@ import com.enderio.enderio.api.soul.Soul;
 import com.enderio.enderio.content.conduits.probe.ConduitProbeItem;
 import com.enderio.enderio.content.filters.fluid.EnderFluidFilter;
 import com.enderio.enderio.content.filters.item.general.EnderItemFilter;
+import com.enderio.enderio.content.filters.item.existing.ExistingItemFilter;
+import com.enderio.enderio.content.filters.item.enchantment.EnchantmentItemFilter;
 import com.enderio.enderio.content.filters.item.limited.LimitedItemFilter;
+import com.enderio.enderio.content.filters.item.mod_id.ModIdItemFilter;
+import com.enderio.enderio.content.filters.item.power.PowerItemFilter;
 import com.enderio.enderio.content.filters.redstone.DoubleRedstoneChannel;
 import com.enderio.enderio.content.filters.redstone.RedstoneCountFilter;
 import com.enderio.enderio.content.filters.redstone.RedstoneTLatchFilter;
@@ -28,6 +32,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -66,6 +71,10 @@ public class EIODataComponents {
     public static final DataComponentType<ConduitProbeItem.ProbeConfigData> PROBE_CONFIG = register("probe_config",
         builder -> builder.persistent(ConduitProbeItem.ProbeConfigData.CODEC).networkSynchronized(ConduitProbeItem.ProbeConfigData.STREAM_CODEC));
 
+    // Stored as an ID, so that wrenches are not lost if the conduit type is removed.
+    public static final DataComponentType<ResourceLocation> DISPLAYED_CONDUIT_TYPE = register("displayed_conduit_type",
+        builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
     public static final DataComponentType<ConduitProbeItem.State> PROBE_STATE = register("probe_state",
         builder -> builder.persistent(ConduitProbeItem.State.CODEC).networkSynchronized(ConduitProbeItem.State.STREAM_CODEC));
 
@@ -78,6 +87,18 @@ public class EIODataComponents {
 
     public static final DataComponentType<LimitedItemFilter> LIMITED_ITEM_FILTER = register("limited_item_filter",
         builder -> builder.persistent(LimitedItemFilter.CODEC).networkSynchronized(LimitedItemFilter.STREAM_CODEC));
+
+    public static final DataComponentType<ExistingItemFilter> EXISTING_ITEM_FILTER = register("existing_item_filter",
+        builder -> builder.persistent(ExistingItemFilter.CODEC).networkSynchronized(ExistingItemFilter.STREAM_CODEC));
+
+    public static final DataComponentType<ModIdItemFilter> MOD_ID_ITEM_FILTER = register("mod_id_item_filter",
+        builder -> builder.persistent(ModIdItemFilter.CODEC).networkSynchronized(ModIdItemFilter.STREAM_CODEC));
+
+    public static final DataComponentType<PowerItemFilter> POWER_ITEM_FILTER = register("power_item_filter",
+        builder -> builder.persistent(PowerItemFilter.CODEC).networkSynchronized(PowerItemFilter.STREAM_CODEC));
+
+    public static final DataComponentType<EnchantmentItemFilter> ENCHANTMENT_ITEM_FILTER = register("enchantment_item_filter",
+        builder -> builder.persistent(EnchantmentItemFilter.CODEC).networkSynchronized(EnchantmentItemFilter.STREAM_CODEC));
 
     public static final DataComponentType<EnderFluidFilter> FLUID_FILTER = register("fluid_filter",
         builder -> builder.persistent(EnderFluidFilter.CODEC).networkSynchronized(EnderFluidFilter.STREAM_CODEC));

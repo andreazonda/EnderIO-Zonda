@@ -5,6 +5,7 @@ import com.enderio.enderio.EnderIO;
 import com.enderio.enderio.api.conduits.connection.config.ConnectionConfig;
 import com.enderio.enderio.content.conduits.ConduitLang;
 import com.enderio.enderio.content.conduits.bundle.ConduitBundleBlockEntity;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.foundation.network.packets.ServerboundSyncProbeStatePacket;
 import com.enderio.enderio.init.EIODataComponents;
 import com.enderio.enderio.init.EIOItems;
@@ -20,6 +21,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -59,25 +62,49 @@ public class ConduitProbeItem extends Item {
             return super.onItemUseFirst(stack, context);
         }
 
-        var conduitConnection = conduit.getShape().getConnectionFromHit(context.getClickedPos(), context.getHitResult());
+        if (getState(stack) == State.PROBE) {
+            handleProbe(conduit, context, player);
+            return InteractionResult.SUCCESS;
+        }
+
+        var conduitConnection = conduit.getShape().getConnectionFromHit(context.getClickedPos(), context.getHitResult(),
+            ConduitDisplay.visibleTo(player));
         if (conduitConnection == null) {
             return InteractionResult.FAIL;
         }
 
         Direction face = conduitConnection.getFirst();
-        switch (getState(stack)) {
-            case COPY_PASTE -> {
-                if (context.isSecondaryUseActive()) {
-                    handleCopy(conduit, face, stack, player);
-                } else {
-                    handlePaste(conduit, face, stack, player);
-                }
-            }
-            case PROBE -> {
-                player.sendSystemMessage(Component.literal("This feature isn't implemented yet.").withStyle(ChatFormatting.RED));
-            }
+        if (context.isSecondaryUseActive()) {
+            handleCopy(conduit, face, stack, player);
+        } else {
+            handlePaste(conduit, face, stack, player);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private void handleProbe(ConduitBundleBlockEntity conduitBundle, UseOnContext context, Player player) {
+        if (!(conduitBundle.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+
+        var pos = context.getClickedPos();
+        var visibleConduits = ConduitDisplay.visibleTo(player);
+        var sample = player.getItemInHand(
+            context.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+
+        // The connector to a block is shared by all conduits, so describe each of them.
+        var connections = conduitBundle.getShape().getAllConnectionsFromHit(pos, context.getHitResult(), visibleConduits);
+        if (!connections.isEmpty()) {
+            connections.forEach(connection -> ConduitProbeInformation
+                .collect(level, conduitBundle, connection.getSecond(), connection.getFirst(), sample)
+                .forEach(player::sendSystemMessage));
+            return;
+        }
+
+        var conduit = conduitBundle.getShape().getConduit(pos, context.getHitResult(), visibleConduits);
+        if (conduit != null) {
+            ConduitProbeInformation.collect(level, conduitBundle, conduit, null, sample).forEach(player::sendSystemMessage);
+        }
     }
 
     private static final Set<String> SKIP_FIELDS = Set.of("DEFAULT", "CODEC", "STREAM_CODEC", "TYPE");

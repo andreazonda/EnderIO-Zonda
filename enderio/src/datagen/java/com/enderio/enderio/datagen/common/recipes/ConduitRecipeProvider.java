@@ -226,6 +226,28 @@ public class ConduitRecipeProvider extends SubRecipeProvider {
                 .define('R', ConduitIngredient.of(redstoneConduit))
                 .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
                 .save(recipeOutput, EnderIO.rl("conduit_probe"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, EIOItems.EXTRACT_SPEED_UPGRADE)
+                .pattern("III")
+                .pattern("APA")
+                .pattern("ATA")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('A', EIOTags.Items.INGOTS_CONDUCTIVE_ALLOY)
+                .define('P', Items.PISTON)
+                .define('T', Items.REDSTONE_TORCH)
+                .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUCTIVE_ALLOY_INGOT))
+                .save(recipeOutput);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, EIOItems.EXTRACT_SPEED_DOWNGRADE)
+                .pattern("III")
+                .pattern("APA")
+                .pattern("ATA")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('A', EIOTags.Items.INGOTS_CONDUCTIVE_ALLOY)
+                .define('P', Tags.Items.SLIMEBALLS)
+                .define('T', Tags.Items.RODS_WOODEN)
+                .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUCTIVE_ALLOY_INGOT))
+                .save(recipeOutput);
     }
 
     private void buildFilterErasureRecipes(RecipeOutput recipeOutput) {

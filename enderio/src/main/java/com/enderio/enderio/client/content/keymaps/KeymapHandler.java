@@ -1,8 +1,11 @@
 package com.enderio.enderio.client.content.keymaps;
 
 import com.enderio.enderio.config.base.BaseConfig;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
+import com.enderio.enderio.content.conduits.probe.ConduitProbeItem;
 import com.enderio.enderio.content.travel.TravelHandler;
 import com.enderio.enderio.foundation.network.packets.ServerboundToggleMagnetPacket;
+import com.enderio.enderio.init.EIOItems;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,6 +24,8 @@ public class KeymapHandler {
     public static final Lazy<KeyMapping> TRAVEL_STAFF_KEY = Lazy.of(() -> new KeyMapping("key.enderio.travel_staff", InputConstants.KEY_G, ENDERIO_KEYBIND_CATEGORY));
     public static final Lazy<KeyMapping> TOGGLE_MAGNET_KEY = Lazy.of(() -> new KeyMapping("key.enderio.toggle_magnet", InputConstants.KEY_M, ENDERIO_KEYBIND_CATEGORY));
 
+    public static final Lazy<KeyMapping> CONDUIT_TOOL_MODE_KEY = Lazy.of(() -> new KeyMapping("key.enderio.conduit_tool_mode", InputConstants.KEY_Y, ENDERIO_KEYBIND_CATEGORY));
+
     private static int travelKeyTicks = 0;
     private static boolean travelTargetsVisible = false;
 
@@ -28,6 +33,7 @@ public class KeymapHandler {
     public static void registerKeyMappings(RegisterKeyMappingsEvent event){
         event.register(TRAVEL_STAFF_KEY.get());
         event.register(TOGGLE_MAGNET_KEY.get());
+        event.register(CONDUIT_TOOL_MODE_KEY.get());
     }
 
     @SubscribeEvent
@@ -45,6 +51,16 @@ public class KeymapHandler {
             PacketDistributor.sendToServer(new ServerboundToggleMagnetPacket());
         }
 
+
+        // Yeta Wrench and Conduit Probe
+        while (CONDUIT_TOOL_MODE_KEY.get().consumeClick()) {
+            var heldStack = minecraft.player.getMainHandItem();
+            if (heldStack.is(EIOItems.YETA_WRENCH)) {
+                ConduitDisplay.cycle(minecraft.player, heldStack, !minecraft.player.isShiftKeyDown());
+            } else if (heldStack.is(EIOItems.CONDUIT_PROBE)) {
+                ConduitProbeItem.switchState(minecraft.player, heldStack);
+            }
+        }
 
         // Travel
         // Control rendering of travel targets

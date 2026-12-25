@@ -12,9 +12,14 @@ import com.enderio.enderio.content.cold_fire.ColdFireIgniter;
 import com.enderio.enderio.content.conduits.ConduitBlockItem;
 import com.enderio.enderio.content.conduits.facades.ConduitFacadeItem;
 import com.enderio.enderio.content.conduits.probe.ConduitProbeItem;
+import com.enderio.enderio.content.conduits.upgrade.ExtractSpeedUpgradeItem;
 import com.enderio.enderio.content.filters.fluid.EnderFluidFilterItem;
 import com.enderio.enderio.content.filters.item.general.EnderItemFilterItem;
+import com.enderio.enderio.content.filters.item.existing.ExistingItemFilterItem;
+import com.enderio.enderio.content.filters.item.enchantment.EnchantmentItemFilterItem;
 import com.enderio.enderio.content.filters.item.limited.LimitedItemFilterItem;
+import com.enderio.enderio.content.filters.item.mod_id.ModIdItemFilterItem;
+import com.enderio.enderio.content.filters.item.power.PowerItemFilterItem;
 import com.enderio.enderio.content.filters.redstone.RedstoneFilterItem;
 import com.enderio.enderio.content.filters.soul.EnderSoulFilterItem;
 import com.enderio.enderio.content.fun.EnderiosItem;
@@ -221,6 +226,9 @@ public class EIOItems {
     public static final DeferredItem<ColdFireIgniter> COLD_FIRE_IGNITER = ITEMS.registerItem("cold_fire_igniter", ColdFireIgniter::new);
     public static final DeferredItem<ConduitProbeItem> CONDUIT_PROBE = ITEMS.registerItem("conduit_probe", ConduitProbeItem::new);
 
+    public static final DeferredItem<ExtractSpeedUpgradeItem> EXTRACT_SPEED_UPGRADE = ITEMS.registerItem("extract_speed_upgrade", props -> new ExtractSpeedUpgradeItem(props, ExtractSpeedUpgradeItem.Type.UPGRADE));
+    public static final DeferredItem<ExtractSpeedUpgradeItem> EXTRACT_SPEED_DOWNGRADE = ITEMS.registerItem("extract_speed_downgrade", props -> new ExtractSpeedUpgradeItem(props, ExtractSpeedUpgradeItem.Type.DOWNGRADE));
+
     public static final DeferredItem<DarkSteelSwordItem> DARK_STEEL_SWORD = ITEMS.registerItem("dark_steel_sword", DarkSteelSwordItem::new,
         new Item.Properties().durability(2000));
 
@@ -257,9 +265,19 @@ public class EIOItems {
 
     public static final DeferredItem<LimitedItemFilterItem> LIMITED_ITEM_FILTER = ITEMS.registerItem("limited_item_filter", LimitedItemFilterItem::new);
 
+    public static final DeferredItem<ExistingItemFilterItem> EXISTING_ITEM_FILTER = ITEMS.registerItem("existing_item_filter", ExistingItemFilterItem::new);
+
+    public static final DeferredItem<ModIdItemFilterItem> MOD_ID_ITEM_FILTER = ITEMS.registerItem("mod_id_item_filter", ModIdItemFilterItem::new);
+
+    public static final DeferredItem<PowerItemFilterItem> POWER_ITEM_FILTER = ITEMS.registerItem("power_item_filter", PowerItemFilterItem::new);
+
+    public static final DeferredItem<EnchantmentItemFilterItem> ENCHANTMENT_ITEM_FILTER = ITEMS.registerItem("enchantment_item_filter", props -> new EnchantmentItemFilterItem(props, EnchantmentItemFilterItem.Type.NORMAL));
+    public static final DeferredItem<EnchantmentItemFilterItem> BIG_ENCHANTMENT_ITEM_FILTER = ITEMS.registerItem("big_enchantment_item_filter", props -> new EnchantmentItemFilterItem(props, EnchantmentItemFilterItem.Type.BIG));
+
     public static final DeferredItem<EnderFluidFilterItem> BASIC_FLUID_FILTER = ITEMS.registerItem("basic_fluid_filter", props -> new EnderFluidFilterItem(props, EnderFluidFilterItem.Type.BASIC));
 
     public static final DeferredItem<EnderSoulFilterItem> BASIC_SOUL_FILTER = ITEMS.registerItem("basic_soul_filter", props -> new EnderSoulFilterItem(props, EnderSoulFilterItem.Type.BASIC));
+    public static final DeferredItem<EnderSoulFilterItem> BIG_SOUL_FILTER = ITEMS.registerItem("big_soul_filter", props -> new EnderSoulFilterItem(props, EnderSoulFilterItem.Type.BIG));
 
     public static final DeferredItem<Item> REDSTONE_FILTER_BASE = basic("redstone_filter_base");
 

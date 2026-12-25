@@ -9,6 +9,7 @@ import com.enderio.enderio.api.conduits.connection.ConnectionStatus;
 import com.enderio.enderio.client.content.conduits.ConduitBreakParticle;
 import com.enderio.enderio.client.content.conduits.model.facades.FacadeUtil;
 import com.enderio.enderio.content.conduits.ConduitBlockItem;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.content.conduits.menu.ConduitMenu;
 import com.enderio.enderio.content.conduits.type.redstone.RedstoneConduit;
 import com.enderio.enderio.content.conduits.type.redstone.RedstoneConduitConnectionConfig;
@@ -109,18 +110,19 @@ public class ConduitBundleBlock extends Block implements EntityBlock, SimpleWate
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (context instanceof EntityCollisionContext entityCollisionContext && entityCollisionContext.getEntity() instanceof Player player) {
-            return getBundleShape(level, pos, FacadeUtil.areFacadesVisible(player));
+            return getBundleShape(level, pos, FacadeUtil.areFacadesVisible(player), player);
         }
 
-        return getBundleShape(level, pos, true);
+        return getBundleShape(level, pos, true, null);
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return getBundleShape(level, pos, true);
+        return getBundleShape(level, pos, true, null);
     }
 
-    private VoxelShape getBundleShape(BlockGetter level, BlockPos pos, boolean areFacadesVisible) {
+    private VoxelShape getBundleShape(BlockGetter level, BlockPos pos, boolean areFacadesVisible,
+            @Nullable Player player) {
         if (level.getBlockEntity(pos) instanceof ConduitBundleBlockEntity conduit) {
             if (conduit.hasFacade() && areFacadesVisible) {
                 return Shapes.block();
@@ -129,6 +131,11 @@ public class ConduitBundleBlock extends Block implements EntityBlock, SimpleWate
             // Ensure if a bundle is bugged with 0 conduits that it can be broken.
             if (conduit.getConduits().isEmpty()) {
                 return Shapes.block();
+            }
+
+            // Conduits hidden by a wrench can't be targeted.
+            if (ConduitDisplay.getDisplayedType(player) != null) {
+                return conduit.getShape().getTotalShape(ConduitDisplay.visibleTo(player));
             }
 
             return conduit.getShape().getTotalShape();
@@ -167,7 +174,7 @@ public class ConduitBundleBlock extends Block implements EntityBlock, SimpleWate
             }
         }
 
-        Holder<Conduit<?, ?>> conduit = blockEntity.getShape().getConduit(pos, target);
+        Holder<Conduit<?, ?>> conduit = blockEntity.getShape().getConduit(pos, target, ConduitDisplay.visibleTo(player));
         if (conduit == null) {
             conduit = blockEntity.getConduits().getFirst();
         }
@@ -331,7 +338,7 @@ public class ConduitBundleBlock extends Block implements EntityBlock, SimpleWate
             // More than 1 conduit, find it and remove it - do not destroy bundle.
             HitResult hit = player.pick(player.blockInteractionRange() + 5, 0.0f, false);
             if (hit.getType() == HitResult.Type.BLOCK) {
-                conduit = conduitBundle.getShape().getConduit(((BlockHitResult) hit).getBlockPos(), hit);
+                conduit = conduitBundle.getShape().getConduit(((BlockHitResult) hit).getBlockPos(), hit, ConduitDisplay.visibleTo(player));
             }
 
             // No hit, no break.
@@ -479,7 +486,7 @@ public class ConduitBundleBlock extends Block implements EntityBlock, SimpleWate
         if (level.getBlockEntity(pos) instanceof ConduitBundleBlockEntity conduitBundle) {
             // TODO: The connection shouldn't include the plate.. if we hit the plate open
             // the first conduit?
-            var conduitConnection = conduitBundle.getShape().getConnectionFromHit(pos, hitResult);
+            var conduitConnection = conduitBundle.getShape().getConnectionFromHit(pos, hitResult, ConduitDisplay.visibleTo(player));
 
             if (conduitConnection != null) {
                 if (conduitBundle.canOpenScreen(conduitConnection.getSecond(), conduitConnection.getFirst())) {

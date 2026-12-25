@@ -45,6 +45,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import static com.enderio.enderio.client.content.conduits.model.ConduitAdditionalModels.*;
 
@@ -66,11 +67,16 @@ public class ConduitBundleModel implements IDynamicBakedModel {
                 return quads;
             }
 
+            // Hidden conduits keep their place, so that the others don't move.
+            var displayedType = ClientFacadeVisibility.getDisplayedConduitType();
+            Predicate<Holder<Conduit<?, ?>>> isHidden = conduit -> displayedType != null
+                    && conduit.value().type() != displayedType;
+
             Direction.Axis axis = bundleState.mainAxis();
             Map<Holder<Conduit<?, ?>>, List<Vec3i>> offsets = new HashMap<>();
 
             for (Direction direction : Direction.values()) {
-                boolean isEnd = bundleState.isConnectionEndpoint(direction);
+                boolean isEnd = bundleState.isConnectionEndpoint(direction, isHidden.negate());
                 Direction preRotation = rotateDirection(direction, side);
                 IQuadTransformer rotation = QuadTransformers.applying(rotateTransformation(direction));
 
@@ -82,6 +88,10 @@ public class ConduitBundleModel implements IDynamicBakedModel {
                 var connectedTypes = bundleState.getConnectedConduits(direction);
                 for (int i = 0; i < connectedTypes.size(); i++) {
                     Holder<Conduit<?, ?>> conduit = connectedTypes.get(i);
+                    if (isHidden.test(conduit)) {
+                        continue;
+                    }
+
                     CompoundTag extraWorldData = bundleState.getExtraWorldData(conduit);
 
                     Vec3i offset = OffsetHelper.translationFor(direction.getAxis(),
@@ -164,6 +174,10 @@ public class ConduitBundleModel implements IDynamicBakedModel {
             List<Holder<Conduit<?, ?>>> rendered = new ArrayList<>();
             for (int i = 0; i < allTypes.size(); i++) {
                 var type = allTypes.get(i);
+                if (isHidden.test(type)) {
+                    continue;
+                }
+
                 @Nullable
                 List<Vec3i> offsetsForType = offsets.get(type);
                 if (offsetsForType != null) {

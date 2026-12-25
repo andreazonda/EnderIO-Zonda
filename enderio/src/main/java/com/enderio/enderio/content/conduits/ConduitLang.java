@@ -1,9 +1,14 @@
 package com.enderio.enderio.content.conduits;
 
 import com.enderio.enderio.EnderIO;
+import com.enderio.enderio.api.EnderIORegistries;
+import com.enderio.enderio.api.conduits.ConduitType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+
+import java.util.Objects;
 
 public class ConduitLang {
 
@@ -53,6 +58,12 @@ public class ConduitLang {
     public static final MutableComponent ITEM_FILTER_SLOT_TOOLTIP = tooltip("slot/item_filter");
     public static final MutableComponent REDSTONE_FILTER_SLOT_TOOLTIP = tooltip("slot/redstone_filter");
     public static final MutableComponent FLUID_FILTER_SLOT_TOOLTIP = tooltip("slot/fluid_filter");
+    public static final MutableComponent UPGRADE_SLOT_TOOLTIP = tooltip("slot/upgrade");
+    public static final MutableComponent UPGRADE_USE_HINT = tooltip("upgrade/use_hint").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+    public static final MutableComponent SPEED_UPGRADE_ITEMS_TOOLTIP = tooltip("upgrade/speed_items");
+    public static final MutableComponent SPEED_UPGRADE_FLUID_TOOLTIP = tooltip("upgrade/speed_fluid");
+    public static final MutableComponent SPEED_DOWNGRADE_ITEMS_TOOLTIP = tooltip("upgrade/downgrade_items");
+    public static final MutableComponent SPEED_DOWNGRADE_FLUID_TOOLTIP = tooltip("upgrade/downgrade_fluid");
 
     // endregion
 
@@ -72,6 +83,42 @@ public class ConduitLang {
     public static final MutableComponent CONDUIT_PROBE_MESSAGE_SWITCHED_MODE = message("probe/switched_mode");
     public static final MutableComponent CONDUIT_PROBE_MESSAGE_COPIED = message("probe/copied");
     public static final MutableComponent CONDUIT_PROBE_MESSAGE_PASTED = message("probe/pasted");
+
+    // endregion
+
+    // region Probe Messages
+
+    public static final MutableComponent PROBE_CONNECTED_TO = message("probe/connected_to");
+    public static final MutableComponent PROBE_NO_CONNECTIONS = message("probe/no_connections");
+    public static final MutableComponent PROBE_NETWORK = message("probe/network");
+    public static final MutableComponent PROBE_NETWORK_PARTIALLY_LOADED = message("probe/network_partially_loaded");
+    public static final MutableComponent PROBE_INSERTS_INTO = message("probe/inserts_into");
+    public static final MutableComponent PROBE_SAMPLE_INSERTS_INTO = message("probe/sample_inserts_into");
+    public static final MutableComponent PROBE_NO_TARGETS = message("probe/no_targets");
+    public static final MutableComponent PROBE_EXTRACTION_PAUSED = message("probe/extraction_paused");
+    public static final MutableComponent PROBE_RECEIVES_FROM = message("probe/receives_from");
+    public static final MutableComponent PROBE_SAMPLE_RECEIVES_FROM = message("probe/sample_receives_from");
+    public static final MutableComponent PROBE_NO_SOURCES = message("probe/no_sources");
+    public static final MutableComponent PROBE_TARGET = message("probe/target");
+    public static final MutableComponent PROBE_ENERGY_STORED = message("probe/energy_stored");
+    public static final MutableComponent PROBE_REDSTONE_CHANNEL = message("probe/redstone_channel");
+    public static final MutableComponent PROBE_REDSTONE_READS = message("probe/redstone_reads");
+    public static final MutableComponent PROBE_REDSTONE_STRONG = message("probe/redstone_strong");
+    public static final MutableComponent PROBE_REDSTONE_WEAK = message("probe/redstone_weak");
+
+    // endregion
+
+    // region Conduit Display
+
+    public static final MutableComponent DISPLAY_ALL = message("display/all");
+    public static final MutableComponent DISPLAY_MESSAGE = message("display/changed");
+    public static final MutableComponent DISPLAY_TOOLTIP = tooltip("display");
+    public static final MutableComponent DISPLAY_HINT = tooltip("display/hint").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+
+    public static Component typeName(ConduitType<?, ?> type) {
+        var id = Objects.requireNonNull(EnderIORegistries.CONDUIT_TYPE.getKey(type));
+        return Component.translatableWithFallback(Util.makeDescriptionId("conduit_type", id), id.getPath());
+    }
 
     // endregion
 

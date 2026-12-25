@@ -19,11 +19,15 @@ import org.jetbrains.annotations.Nullable;
 public class LimitedItemFilterMenu extends AbstractFilterMenu<LimitedItemFilter> {
 
     public static final int SHOULD_COMPARE_COMPONENTS_BUTTON_ID = 2;
+    public static final int SHOULD_MATCH_TAGS_BUTTON_ID = 3;
+    public static final int IS_STICKY_BUTTON_ID = 4;
 
     @Nullable
     private final NonNullList<ItemStack> clientItems;
 
     private final BoolSyncSlot shouldCompareComponentsSyncSlot;
+    private final BoolSyncSlot shouldMatchTagsSyncSlot;
+    private final BoolSyncSlot isStickySyncSlot;
     private final EnumSyncSlot<DamageFilterMode> damageFilterSyncSlot;
 
     public LimitedItemFilterMenu(@Nullable MenuType<?> menuType, int containerId, Inventory playerInventory,
@@ -33,14 +37,15 @@ public class LimitedItemFilterMenu extends AbstractFilterMenu<LimitedItemFilter>
 
         this.shouldCompareComponentsSyncSlot = addSyncSlot(
                 BoolSyncSlot.readOnly(() -> getFilter().shouldCompareComponents()));
+        this.shouldMatchTagsSyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().shouldMatchTags()));
+        this.isStickySyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().isSticky()));
 
         this.damageFilterSyncSlot = addUpdatableSyncSlot(EnumSyncSlot.simple(DamageFilterMode.class,
                 () -> getFilterStack().getOrDefault(EIODataComponents.LIMITED_ITEM_FILTER, LimitedItemFilter.EMPTY)
                         .damageFilterMode(),
                 (mode) -> modifyFilterStack(stack -> {
                     var filter = stack.getOrDefault(EIODataComponents.LIMITED_ITEM_FILTER, LimitedItemFilter.EMPTY);
-                    stack.set(EIODataComponents.LIMITED_ITEM_FILTER,
-                            new LimitedItemFilter(filter.matches(), filter.shouldCompareComponents(), mode));
+                    stack.set(EIODataComponents.LIMITED_ITEM_FILTER, filter.withDamageFilterMode(mode));
                     return stack;
                 })));
 
@@ -58,6 +63,8 @@ public class LimitedItemFilterMenu extends AbstractFilterMenu<LimitedItemFilter>
         this.clientItems = NonNullList.withSize(LimitedItemFilter.SLOT_COUNT, ItemStack.EMPTY);
 
         this.shouldCompareComponentsSyncSlot = addSyncSlot(BoolSyncSlot.standalone());
+        this.shouldMatchTagsSyncSlot = addSyncSlot(BoolSyncSlot.standalone());
+        this.isStickySyncSlot = addSyncSlot(BoolSyncSlot.standalone());
 
         this.damageFilterSyncSlot = addUpdatableSyncSlot(EnumSyncSlot.standalone(DamageFilterMode.class));
 
@@ -82,6 +89,14 @@ public class LimitedItemFilterMenu extends AbstractFilterMenu<LimitedItemFilter>
 
     public boolean shouldCompareComponents() {
         return shouldCompareComponentsSyncSlot.get();
+    }
+
+    public boolean shouldMatchTags() {
+        return shouldMatchTagsSyncSlot.get();
+    }
+
+    public boolean isSticky() {
+        return isStickySyncSlot.get();
     }
 
     public DamageFilterMode damageFilterMode() {
@@ -114,7 +129,7 @@ public class LimitedItemFilterMenu extends AbstractFilterMenu<LimitedItemFilter>
 
             matches.set(slotIndex, stack);
 
-            return new LimitedItemFilter(matches, filter.shouldCompareComponents(), filter.damageFilterMode());
+            return filter.withMatches(matches);
         });
     }
 
@@ -142,8 +157,13 @@ public class LimitedItemFilterMenu extends AbstractFilterMenu<LimitedItemFilter>
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id == SHOULD_COMPARE_COMPONENTS_BUTTON_ID) {
-            modifyFilter(filter -> new LimitedItemFilter(filter.matches(), !filter.shouldCompareComponents(),
-                    filter.damageFilterMode()));
+            modifyFilter(filter -> filter.withCompareComponents(!filter.shouldCompareComponents()));
+            return true;
+        } else if (id == SHOULD_MATCH_TAGS_BUTTON_ID) {
+            modifyFilter(filter -> filter.withMatchTags(!filter.shouldMatchTags()));
+            return true;
+        } else if (id == IS_STICKY_BUTTON_ID) {
+            modifyFilter(filter -> filter.withSticky(!filter.isSticky()));
             return true;
         }
 

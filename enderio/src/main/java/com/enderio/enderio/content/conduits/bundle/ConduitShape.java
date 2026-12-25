@@ -24,6 +24,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 public class ConduitShape {
 
@@ -53,8 +55,8 @@ public class ConduitShape {
 
     // TODO: Looks weird when the connecting boxes arrive, but this at least now
     // matches 1.12 behaviour.
-    public VoxelShape getShapeFromHit(BlockPos pos, HitResult result) {
-        var aimedConduit = getConduit(pos, result);
+    public VoxelShape getShapeFromHit(BlockPos pos, HitResult result, Predicate<Holder<Conduit<?, ?>>> filter) {
+        var aimedConduit = getConduit(pos, result, filter);
 
         if (aimedConduit == null || !individualShapes.containsKey(aimedConduit)) {
             return Shapes.empty();
@@ -82,29 +84,44 @@ public class ConduitShape {
 
     @Nullable
     public Holder<Conduit<?, ?>> getConduit(BlockPos pos, HitResult result) {
-        return getLookUpValue(conduitShapes, pos, result);
+        return getConduit(pos, result, conduit -> true);
     }
 
+    /**
+     * @param filter the conduits that can be hit.
+     */
     @Nullable
-    public Pair<Direction, Holder<Conduit<?, ?>>> getConnectionFromHit(BlockPos pos, HitResult hit) {
-        return getLookUpValue(conduitConnections, pos, hit);
+    public Holder<Conduit<?, ?>> getConduit(BlockPos pos, HitResult result, Predicate<Holder<Conduit<?, ?>>> filter) {
+        return lookUpValues(conduitShapes, pos, result, filter).findFirst().orElse(null);
     }
 
+    /**
+     * @param filter the conduits that can be hit.
+     */
     @Nullable
-    private <T> T getLookUpValue(Map<T, VoxelShape> shapes, BlockPos pos, HitResult result) {
+    public Pair<Direction, Holder<Conduit<?, ?>>> getConnectionFromHit(BlockPos pos, HitResult hit,
+            Predicate<Holder<Conduit<?, ?>>> filter) {
+        return lookUpValues(conduitConnections, pos, hit, key -> filter.test(key.getSecond())).findFirst().orElse(null);
+    }
+
+    /**
+     * @return all connections that include the part which was hit, as the connector to a block is shared.
+     */
+    public List<Pair<Direction, Holder<Conduit<?, ?>>>> getAllConnectionsFromHit(BlockPos pos, HitResult hit,
+            Predicate<Holder<Conduit<?, ?>>> filter) {
+        return lookUpValues(conduitConnections, pos, hit, key -> filter.test(key.getSecond())).toList();
+    }
+
+    private static <T> Stream<T> lookUpValues(Map<T, VoxelShape> shapes, BlockPos pos, HitResult result, Predicate<T> filter) {
         Vec3 vec3 = result.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
-        for (Map.Entry<T, VoxelShape> entry : shapes.entrySet()) {
+        return shapes.entrySet().stream().filter(entry -> {
+            if (!filter.test(entry.getKey())) {
+                return false;
+            }
+
             Optional<Vec3> point = entry.getValue().closestPointTo(vec3);
-            if (point.isEmpty()) {
-                continue;
-            }
-
-            if (point.get().closerThan(vec3, Mth.EPSILON)) { // can't be 0 due to double
-                return entry.getKey();
-            }
-        }
-
-        return null;
+            return point.isPresent() && point.get().closerThan(vec3, Mth.EPSILON); // can't be 0 due to double
+        }).map(Map.Entry::getKey);
     }
 
     private void updateTotalShape() {
@@ -116,6 +133,19 @@ public class ConduitShape {
 
     public VoxelShape getTotalShape() {
         return this.totalShape;
+    }
+
+    /**
+     * @param filter the conduits to include.
+     * @return the combined shape of some conduits, which is empty if there are none.
+     */
+    public VoxelShape getTotalShape(Predicate<Holder<Conduit<?, ?>>> filter) {
+        return conduitShapes.entrySet()
+                .stream()
+                .filter(entry -> filter.test(entry.getKey()))
+                .map(Map.Entry::getValue)
+                .reduce(Shapes::or)
+                .orElse(Shapes.empty());
     }
 
     private void updateShapeForConduit(ConduitBundle conduitBundle, Holder<Conduit<?, ?>> conduit) {

@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
@@ -32,6 +33,10 @@ import net.neoforged.neoforge.energy.EmptyEnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public record EnergyConduit(ResourceLocation texture, Component description, int transferRatePerTick)
@@ -139,5 +144,29 @@ public record EnergyConduit(ResourceLocation texture, Component description, int
         }
 
         return 0;
+    }
+
+    @Override
+    public void addNetworkProbeInformation(ServerLevel level, ConduitNode node, Consumer<Component> consumer) {
+        // Blocks with multiple connections must only be counted once.
+        Set<BlockPos> visitedBlocks = new HashSet<>();
+        Set<IEnergyStorage> visitedStorages = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        long stored = 0;
+        long capacity = 0;
+        for (var connection : node.getNetwork().blockConnections()) {
+            if (!connection.node().isLoaded() || !visitedBlocks.add(connection.connectedBlockPos())) {
+                continue;
+            }
+
+            var storage = connection.getSidedCapability(Capabilities.EnergyStorage.BLOCK);
+            if (storage != null && visitedStorages.add(storage)) {
+                stored += storage.getEnergyStored();
+                capacity += storage.getMaxEnergyStored();
+            }
+        }
+
+        consumer.accept(TooltipUtil.withArgs(ConduitLang.PROBE_ENERGY_STORED, String.format("%,d", stored),
+                String.format("%,d", capacity)));
     }
 }

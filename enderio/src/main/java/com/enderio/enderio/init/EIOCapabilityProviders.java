@@ -10,7 +10,11 @@ import com.enderio.enderio.content.conduits.facades.ComponentBackedConduitFacade
 import com.enderio.enderio.content.filters.AbstractFilterItem;
 import com.enderio.enderio.content.filters.fluid.EnderFluidFilterItem;
 import com.enderio.enderio.content.filters.item.general.EnderItemFilterItem;
+import com.enderio.enderio.content.filters.item.existing.ExistingItemFilterItem;
+import com.enderio.enderio.content.filters.item.enchantment.EnchantmentItemFilterItem;
 import com.enderio.enderio.content.filters.item.limited.LimitedItemFilterItem;
+import com.enderio.enderio.content.filters.item.mod_id.ModIdItemFilterItem;
+import com.enderio.enderio.content.filters.item.power.PowerItemFilterItem;
 import com.enderio.enderio.content.filters.redstone.RedstoneANDFilter;
 import com.enderio.enderio.content.filters.redstone.RedstoneCountFilter;
 import com.enderio.enderio.content.filters.redstone.RedstoneNANDFilter;
@@ -70,7 +74,8 @@ public class EIOCapabilityProviders {
         // Filter menu providers
         event.registerItem(EnderIOCapabilities.FILTER_MENU_PROVIDER, AbstractFilterItem.FILTER_MENU_PROVIDER, EIOItems.BASIC_ITEM_FILTER,
             EIOItems.ADVANCED_ITEM_FILTER, EIOItems.BIG_ITEM_FILTER, EIOItems.BIG_ADVANCED_ITEM_FILTER, EIOItems.BASIC_SOUL_FILTER,
-            EIOItems.LIMITED_ITEM_FILTER);
+            EIOItems.LIMITED_ITEM_FILTER, EIOItems.EXISTING_ITEM_FILTER, EIOItems.MOD_ID_ITEM_FILTER, EIOItems.POWER_ITEM_FILTER,
+            EIOItems.ENCHANTMENT_ITEM_FILTER, EIOItems.BIG_ENCHANTMENT_ITEM_FILTER, EIOItems.BIG_SOUL_FILTER);
 
         // Filter providers
         event.registerItem(EnderIOCapabilities.ITEM_FILTER, EnderItemFilterItem.ITEM_FILTER_PROVIDER, EIOItems.BASIC_ITEM_FILTER, EIOItems.ADVANCED_ITEM_FILTER,
@@ -78,9 +83,22 @@ public class EIOCapabilityProviders {
 
         event.registerItem(EnderIOCapabilities.ITEM_FILTER, LimitedItemFilterItem.ITEM_FILTER_PROVIDER, EIOItems.LIMITED_ITEM_FILTER);
 
+        event.registerItem(EnderIOCapabilities.ITEM_FILTER, ExistingItemFilterItem.ITEM_FILTER_PROVIDER, EIOItems.EXISTING_ITEM_FILTER);
+
+        event.registerItem(EnderIOCapabilities.ITEM_FILTER, ModIdItemFilterItem.ITEM_FILTER_PROVIDER, EIOItems.MOD_ID_ITEM_FILTER);
+
+        event.registerItem(EnderIOCapabilities.ITEM_FILTER, PowerItemFilterItem.ITEM_FILTER_PROVIDER, EIOItems.POWER_ITEM_FILTER);
+
+        event.registerItem(EnderIOCapabilities.ITEM_FILTER, EnchantmentItemFilterItem.ITEM_FILTER_PROVIDER, EIOItems.ENCHANTMENT_ITEM_FILTER,
+            EIOItems.BIG_ENCHANTMENT_ITEM_FILTER);
+
+        event.registerItem(EnderIOCapabilities.ITEM_FILTER, EnderSoulFilterItem.ITEM_FILTER_PROVIDER, EIOItems.BASIC_SOUL_FILTER,
+            EIOItems.BIG_SOUL_FILTER);
+
         event.registerItem(EnderIOCapabilities.FLUID_FILTER, EnderFluidFilterItem.FLUID_FILTER_PROVIDER, EIOItems.BASIC_FLUID_FILTER);
 
-        event.registerItem(EnderIOCapabilities.SOUL_FILTER, EnderSoulFilterItem.ENTITY_FILTER_PROVIDER, EIOItems.BASIC_SOUL_FILTER);
+        event.registerItem(EnderIOCapabilities.SOUL_FILTER, EnderSoulFilterItem.ENTITY_FILTER_PROVIDER, EIOItems.BASIC_SOUL_FILTER,
+            EIOItems.BIG_SOUL_FILTER);
 
         event.registerItem(EnderIOCapabilities.REDSTONE_INSERT_FILTER, (s, c) -> RedstoneNOTFilter.INSTANCE, EIOItems.NOT_FILTER);
         event.registerItem(EnderIOCapabilities.REDSTONE_EXTRACT_FILTER, (s, c) -> RedstoneNOTFilter.INSTANCE, EIOItems.NOT_FILTER);

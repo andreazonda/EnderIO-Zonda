@@ -3,6 +3,7 @@ package com.enderio.enderio.client.content.conduits;
 import com.enderio.enderio.api.conduits.bundle.ConduitBundle;
 import com.enderio.enderio.client.content.conduits.model.facades.ClientFacadeVisibility;
 import com.enderio.enderio.content.conduits.bundle.ConduitBundleBlockEntity;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.foundation.particle.ConduitBreakParticleOption;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleEngine;
@@ -33,7 +34,8 @@ public class ConduitBundleExtension implements IClientBlockExtensions {
                 return false;
             }
 
-            var conduit = conduitBundle.getShape().getConduit(blockHitResult.getBlockPos(), target);
+            var conduit = conduitBundle.getShape().getConduit(blockHitResult.getBlockPos(), target,
+                    ConduitDisplay.visibleTo(Minecraft.getInstance().player));
             if (conduit != null) {
                 ConduitBreakParticle.addCrackEffects(blockHitResult.getBlockPos(), state, conduit.value(),
                         blockHitResult.getDirection());

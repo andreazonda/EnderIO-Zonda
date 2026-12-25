@@ -19,11 +19,13 @@ public class EnderSoulFilterMenu extends AbstractFilterMenu<EnderSoulFilter> {
 
     public static final int IS_INVERTED_BUTTON_ID = 1;
     public static final int SHOULD_COMPARE_TAGS_BUTTON_ID = 2;
+    public static final int IS_STICKY_BUTTON_ID = 3;
 
     public final EnderSoulFilterItem.Type type;
 
     private final BoolSyncSlot isInvertedSyncSlot;
     private final BoolSyncSlot shouldCompareTagsSyncSlot;
+    private final BoolSyncSlot isStickySyncSlot;
 
     public EnderSoulFilterMenu(@Nullable MenuType<?> menuType, EnderSoulFilterItem.Type type, int containerId,
                                Inventory playerInventory, FilterAccess filterAccess) {
@@ -32,6 +34,7 @@ public class EnderSoulFilterMenu extends AbstractFilterMenu<EnderSoulFilter> {
 
         this.isInvertedSyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().isDenyList()));
         this.shouldCompareTagsSyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().shouldCompareTags()));
+        this.isStickySyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().isSticky()));
 
         for (int i = 0; i < this.type.slotCount(); i++) {
             final int slotIndex = i;
@@ -53,6 +56,7 @@ public class EnderSoulFilterMenu extends AbstractFilterMenu<EnderSoulFilter> {
 
         this.isInvertedSyncSlot = addSyncSlot(BoolSyncSlot.standalone());
         this.shouldCompareTagsSyncSlot = addSyncSlot(BoolSyncSlot.standalone());
+        this.isStickySyncSlot = addSyncSlot(BoolSyncSlot.standalone());
 
         for (int i = 0; i < this.type.slotCount(); i++) {
             final var syncSlot = addSyncSlot(StoredEntityDataSyncSlot.standalone());
@@ -80,6 +84,10 @@ public class EnderSoulFilterMenu extends AbstractFilterMenu<EnderSoulFilter> {
         return shouldCompareTagsSyncSlot.get();
     }
 
+    public boolean isSticky() {
+        return isStickySyncSlot.get();
+    }
+
     @UseOnly(LogicalSide.SERVER)
     private Soul getEntityInFilter(int slotIndex) {
         var filter = getFilter();
@@ -103,17 +111,20 @@ public class EnderSoulFilterMenu extends AbstractFilterMenu<EnderSoulFilter> {
             matches.set(slotIndex, entity);
 
             // Set the new filter
-            return new EnderSoulFilter(matches, filter.isDenyList(), filter.shouldCompareTags());
+            return filter.withMatches(matches);
         });
     }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id == IS_INVERTED_BUTTON_ID) {
-            modifyFilter(filter -> new EnderSoulFilter(filter.matches(), !filter.isDenyList(), filter.shouldCompareTags()));
+            modifyFilter(filter -> filter.withDenyList(!filter.isDenyList()));
             return true;
         } else if (id == SHOULD_COMPARE_TAGS_BUTTON_ID && type.canMatchComponents()) {
-            modifyFilter(filter -> new EnderSoulFilter(filter.matches(), filter.isDenyList(), !filter.shouldCompareTags()));
+            modifyFilter(filter -> filter.withCompareTags(!filter.shouldCompareTags()));
+            return true;
+        } else if (id == IS_STICKY_BUTTON_ID) {
+            modifyFilter(filter -> filter.withSticky(!filter.isSticky()));
             return true;
         }
 

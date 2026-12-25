@@ -1,11 +1,13 @@
 package com.enderio.enderio.content.conduits.type.redstone;
 
+import com.enderio.core.common.util.TooltipUtil;
 import com.enderio.enderio.api.EnderIOCapabilities;
 import com.enderio.enderio.api.conduits.Conduit;
 import com.enderio.enderio.api.conduits.ConduitCapabilityAccessor;
 import com.enderio.enderio.api.conduits.ConduitType;
 import com.enderio.enderio.api.conduits.bundle.ConduitBundle;
 import com.enderio.enderio.api.conduits.bundle.SlotType;
+import com.enderio.enderio.api.conduits.connection.ConduitBlockConnection;
 import com.enderio.enderio.api.conduits.network.node.ConduitNode;
 import com.enderio.enderio.api.io.RedstoneControl;
 import com.enderio.enderio.content.conduits.ConduitLang;
@@ -19,6 +21,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -27,6 +30,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Vector2i;
 
 import java.util.Set;
+import java.util.function.Consumer;
 
 public record RedstoneConduit(ResourceLocation texture, ResourceLocation activeTexture, Component description)
         implements Conduit<RedstoneConduit, RedstoneConduitConnectionConfig> {
@@ -144,5 +148,42 @@ public record RedstoneConduit(ResourceLocation texture, ResourceLocation activeT
     @Override
     public int compareTo(@NotNull RedstoneConduit o) {
         return 0;
+    }
+
+    @Override
+    public void addNetworkProbeInformation(ServerLevel level, ConduitNode node, Consumer<Component> consumer) {
+        var context = node.getNetwork().getContext(RedstoneConduitNetworkContext.TYPE);
+        if (context == null) {
+            return;
+        }
+
+        for (var color : DyeColor.values()) {
+            if (context.getSignal(color) > 0) {
+                consumer.accept(TooltipUtil.withArgs(ConduitLang.PROBE_REDSTONE_CHANNEL, colorName(color), context.getSignal(color)));
+            }
+        }
+    }
+
+    @Override
+    public void addConnectionProbeInformation(ServerLevel level, ConduitBlockConnection connection, ItemStack sample,
+            Consumer<Component> consumer) {
+        var config = connection.connectionConfig(RedstoneConduitConnectionConfig.TYPE);
+
+        if (config.isExtract()) {
+            int signal = RedstoneConduitTicker.getInputSignal(level, connection);
+            consumer.accept(TooltipUtil.withArgs(ConduitLang.PROBE_REDSTONE_READS, signal, colorName(config.extractChannel())));
+        }
+
+        if (config.isInsert()) {
+            // The same signal that the block emits.
+            int signal = level.getSignal(connection.node().pos(), connection.connectionSide().getOpposite());
+            consumer.accept(TooltipUtil.withArgs(
+                    config.isStrongOutputSignal() ? ConduitLang.PROBE_REDSTONE_STRONG : ConduitLang.PROBE_REDSTONE_WEAK, signal,
+                    colorName(config.insertChannel())));
+        }
+    }
+
+    private static Component colorName(DyeColor color) {
+        return Component.translatable("color.minecraft." + color.getName());
     }
 }

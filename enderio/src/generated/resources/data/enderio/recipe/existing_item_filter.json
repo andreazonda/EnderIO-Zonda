@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "F": {
+      "item": "enderio:advanced_item_filter"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    " R ",
+    "RFR",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "enderio:existing_item_filter"
+  }
+}

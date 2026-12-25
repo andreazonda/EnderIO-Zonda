@@ -152,6 +152,8 @@ public class EIOItemModelProvider extends ItemModelProvider {
 
         basicItem(EIOItems.EXPERIENCE_ROD.get());
         basicItem(EIOItems.YETA_WRENCH.get());
+        basicItem(EIOItems.EXTRACT_SPEED_UPGRADE.get());
+        basicItem(EIOItems.EXTRACT_SPEED_DOWNGRADE.get());
         basicItem(EIOItems.COORDINATE_SELECTOR.get());
         basicItem(EIOItems.LOCATION_PRINTOUT.get());
         basicItem(EIOItems.LEVITATION_STAFF.get());
@@ -174,10 +176,16 @@ public class EIOItemModelProvider extends ItemModelProvider {
         basicItem(EIOItems.ADVANCED_ITEM_FILTER.get());
         basicItem(EIOItems.BIG_ADVANCED_ITEM_FILTER.get());
         basicItem(EIOItems.LIMITED_ITEM_FILTER.get());
+        basicItem(EIOItems.EXISTING_ITEM_FILTER.get());
+        basicItem(EIOItems.MOD_ID_ITEM_FILTER.get());
+        basicItem(EIOItems.POWER_ITEM_FILTER.get());
+        basicItem(EIOItems.ENCHANTMENT_ITEM_FILTER.get());
+        basicItem(EIOItems.BIG_ENCHANTMENT_ITEM_FILTER.get());
 
         basicItem(EIOItems.BASIC_FLUID_FILTER.get());
 
         basicItem(EIOItems.BASIC_SOUL_FILTER.get());
+        basicItem(EIOItems.BIG_SOUL_FILTER.get());
 
         basicItem(EIOItems.REDSTONE_FILTER_BASE.get());
         basicItem(EIOItems.NOT_FILTER.get());

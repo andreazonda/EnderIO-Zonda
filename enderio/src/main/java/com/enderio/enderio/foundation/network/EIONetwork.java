@@ -18,6 +18,7 @@ import com.enderio.enderio.foundation.network.packets.ServerboundEnderfaceIntera
 import com.enderio.enderio.foundation.network.packets.ServerboundOpenConduitFilterMenu;
 import com.enderio.enderio.foundation.network.packets.ServerboundRequestShortTravelPacket;
 import com.enderio.enderio.foundation.network.packets.ServerboundRequestTravelPacket;
+import com.enderio.enderio.foundation.network.packets.ServerboundSetDisplayedConduitTypePacket;
 import com.enderio.enderio.foundation.network.packets.ServerboundSetFluidFilterSlotPacket;
 import com.enderio.enderio.foundation.network.packets.ServerboundSetGhostSlotPacket;
 import com.enderio.enderio.foundation.network.packets.ServerboundSetItemFilterSlotPacket;
@@ -106,6 +107,9 @@ public class EIONetwork {
             ConduitCommonPayloadHandler.getInstance()::handle);
 
         registrar.playToServer(ServerboundOpenConduitFilterMenu.TYPE, ServerboundOpenConduitFilterMenu.STREAM_CODEC,
+            ConduitServerPayloadHandler.getInstance()::handle);
+
+        registrar.playToServer(ServerboundSetDisplayedConduitTypePacket.TYPE, ServerboundSetDisplayedConduitTypePacket.STREAM_CODEC,
             ConduitServerPayloadHandler.getInstance()::handle);
 
         registrar.playToServer(ServerboundSyncProbeStatePacket.TYPE, ServerboundSyncProbeStatePacket.STREAM_CODEC,

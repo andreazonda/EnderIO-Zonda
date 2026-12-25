@@ -18,11 +18,12 @@ import net.minecraft.world.item.DyeColor;
 import java.util.List;
 
 public record FluidConduitConnectionConfig(boolean isInsert, DyeColor insertChannel, boolean isExtract,
-        DyeColor extractChannel, RedstoneControl extractRedstoneControl, DyeColor extractRedstoneChannel, int insertPriority)
+        DyeColor extractChannel, RedstoneControl extractRedstoneControl, DyeColor extractRedstoneChannel, int insertPriority,
+        boolean isRoundRobin, boolean isSelfFeed)
         implements IOConnectionConfig, RedstoneSensitiveConnectionConfig {
 
     public static final FluidConduitConnectionConfig DEFAULT = new FluidConduitConnectionConfig(false, DyeColor.GREEN, true,
-            DyeColor.GREEN, RedstoneControl.NEVER_ACTIVE, DyeColor.RED, 0);
+            DyeColor.GREEN, RedstoneControl.NEVER_ACTIVE, DyeColor.RED, 0, false, false);
 
     public static final MapCodec<FluidConduitConnectionConfig> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
             .group(Codec.BOOL.fieldOf("is_insert").forGetter(FluidConduitConnectionConfig::isInsert),
@@ -34,7 +35,11 @@ public record FluidConduitConnectionConfig(boolean isInsert, DyeColor insertChan
                     DyeColor.CODEC.fieldOf("extract_redstone_channel")
                             .forGetter(FluidConduitConnectionConfig::extractRedstoneChannel),
                     Codec.INT.optionalFieldOf("insert_priority", 0)
-                            .forGetter(FluidConduitConnectionConfig::insertPriority))
+                            .forGetter(FluidConduitConnectionConfig::insertPriority),
+                    Codec.BOOL.optionalFieldOf("is_round_robin", false)
+                            .forGetter(FluidConduitConnectionConfig::isRoundRobin),
+                    Codec.BOOL.optionalFieldOf("is_self_feed", false)
+                            .forGetter(FluidConduitConnectionConfig::isSelfFeed))
             .apply(instance, FluidConduitConnectionConfig::new));
 
     // @formatter:off
@@ -53,6 +58,10 @@ public record FluidConduitConnectionConfig(boolean isInsert, DyeColor insertChan
         FluidConduitConnectionConfig::extractRedstoneChannel,
         ByteBufCodecs.INT,
         FluidConduitConnectionConfig::insertPriority,
+        ByteBufCodecs.BOOL,
+        FluidConduitConnectionConfig::isRoundRobin,
+        ByteBufCodecs.BOOL,
+        FluidConduitConnectionConfig::isSelfFeed,
         FluidConduitConnectionConfig::new);
     // @formatter:on
 
@@ -62,13 +71,13 @@ public record FluidConduitConnectionConfig(boolean isInsert, DyeColor insertChan
     @Override
     public ConnectionConfig reconnected() {
         return new FluidConduitConnectionConfig(DEFAULT.isInsert, insertChannel, DEFAULT.isExtract, extractChannel,
-                extractRedstoneControl, extractRedstoneChannel, insertPriority);
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     @Override
     public ConnectionConfig disconnected() {
         return new FluidConduitConnectionConfig(false, insertChannel, false, extractChannel, extractRedstoneControl,
-                extractRedstoneChannel, insertPriority);
+                extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     @Override
@@ -101,37 +110,48 @@ public record FluidConduitConnectionConfig(boolean isInsert, DyeColor insertChan
 
     public FluidConduitConnectionConfig withIsInsert(boolean isInsert) {
         return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
-                extractRedstoneControl, extractRedstoneChannel, insertPriority);
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     public FluidConduitConnectionConfig withInsertChannel(DyeColor insertChannel) {
         return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
-                extractRedstoneControl, extractRedstoneChannel, insertPriority);
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     public FluidConduitConnectionConfig withIsExtract(boolean isExtract) {
         return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
-                extractRedstoneControl, extractRedstoneChannel, insertPriority);
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     public FluidConduitConnectionConfig withExtractChannel(DyeColor extractChannel) {
         return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
-                extractRedstoneControl, extractRedstoneChannel, insertPriority);
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     public FluidConduitConnectionConfig withExtractRedstoneControl(RedstoneControl extractRedstoneControl) {
         return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
-                extractRedstoneControl, extractRedstoneChannel, insertPriority);
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     public FluidConduitConnectionConfig withExtractRedstoneChannel(DyeColor extractRedstoneChannel) {
         return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
-                extractRedstoneControl, extractRedstoneChannel, insertPriority);
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     public FluidConduitConnectionConfig withPriority(int priority) {
         return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
-                extractRedstoneControl, extractRedstoneChannel, Math.min(9999, Math.max(-9999, priority)));
+                extractRedstoneControl, extractRedstoneChannel, Math.min(9999, Math.max(-9999, priority)),
+                isRoundRobin, isSelfFeed);
+    }
+
+    public FluidConduitConnectionConfig withIsRoundRobin(boolean isRoundRobin) {
+        return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
+    }
+
+    public FluidConduitConnectionConfig withIsSelfFeed(boolean isSelfFeed) {
+        return new FluidConduitConnectionConfig(isInsert, insertChannel, isExtract, extractChannel,
+                extractRedstoneControl, extractRedstoneChannel, insertPriority, isRoundRobin, isSelfFeed);
     }
 
     @Override

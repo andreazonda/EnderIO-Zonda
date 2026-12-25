@@ -81,6 +81,14 @@ public class EnderItemFilterItem extends AbstractFilterItem<EnderItemFilter> {
             }
         }
 
+        if (type.canMatchTags()) {
+            tooltipComponents.add(filter.shouldMatchTags() ? FiltersLang.FILTER_MATCH_ITEM_TAGS : FiltersLang.FILTER_IGNORE_ITEM_TAGS);
+        }
+
+        if (type.canBeSticky() && filter.isSticky()) {
+            tooltipComponents.add(FiltersLang.FILTER_STICKY);
+        }
+
         if (type.canFilterByDamage()) {
             tooltipComponents.add(FiltersLang.DAMAGE_FILTER_MODE.copy().append(" - ").append(filter.damageFilterMode().getComponent()));
         }
@@ -119,6 +127,14 @@ public class EnderItemFilterItem extends AbstractFilterItem<EnderItemFilter> {
 
         public boolean canFilterByDamage() {
             return canFilterByDamage;
+        }
+
+        public boolean canMatchTags() {
+            return canMatchComponents;
+        }
+
+        public boolean canBeSticky() {
+            return canMatchComponents;
         }
 
         @UseOnly(LogicalSide.SERVER)

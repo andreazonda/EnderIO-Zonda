@@ -19,6 +19,7 @@ import com.enderio.enderio.api.conduits.network.node.NodeData;
 import com.enderio.enderio.client.content.conduits.model.bundle.ConduitBundleRenderState;
 import com.enderio.enderio.content.conduits.ConduitBlockItem;
 import com.enderio.enderio.content.conduits.ConduitSorter;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.content.conduits.legacy.ConduitDataContainer;
 import com.enderio.enderio.content.conduits.legacy.ConnectionState;
 import com.enderio.enderio.content.conduits.legacy.DynamicConnectionState;
@@ -328,7 +329,8 @@ public final class ConduitBundleBlockEntity extends EnderBlockEntity
 
         // Get hit conduit
         var side = context.getClickedFace();
-        var conduit = shape.getConduit(context.getClickedPos(), context.getHitResult());
+        var visibleConduits = ConduitDisplay.visibleTo(context.getPlayer());
+        var conduit = shape.getConduit(context.getClickedPos(), context.getHitResult(), visibleConduits);
         if (conduit == null) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -350,7 +352,7 @@ public final class ConduitBundleBlockEntity extends EnderBlockEntity
         }
 
         // Get connection
-        var conduitConnection = shape.getConnectionFromHit(context.getClickedPos(), context.getHitResult());
+        var conduitConnection = shape.getConnectionFromHit(context.getClickedPos(), context.getHitResult(), visibleConduits);
         if (conduitConnection != null) {
             disableNeighborConnection(conduitConnection);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());

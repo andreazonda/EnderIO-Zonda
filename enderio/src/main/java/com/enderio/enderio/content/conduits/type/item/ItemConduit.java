@@ -7,6 +7,7 @@ import com.enderio.enderio.api.conduits.ConduitCapabilityAccessor;
 import com.enderio.enderio.api.conduits.ConduitType;
 import com.enderio.enderio.api.conduits.bundle.ConduitBundle;
 import com.enderio.enderio.api.conduits.bundle.SlotType;
+import com.enderio.enderio.api.conduits.connection.ConduitBlockConnection;
 import com.enderio.enderio.api.conduits.connection.config.ConnectionConfig;
 import com.enderio.enderio.api.conduits.connection.path.ConnectionPathProperty;
 import com.enderio.enderio.api.conduits.connection.path.ConnectionPathPropertyConsumer;
@@ -16,6 +17,8 @@ import com.enderio.enderio.api.conduits.network.node.legacy.ConduitDataAccessor;
 import com.enderio.enderio.api.io.RedstoneControl;
 import com.enderio.enderio.config.conduits.ConduitsConfig;
 import com.enderio.enderio.content.conduits.ConduitLang;
+import com.enderio.enderio.content.conduits.probe.ConduitProbeInformation;
+import com.enderio.enderio.content.conduits.upgrade.ExtractSpeedUpgradeItem;
 import com.enderio.enderio.init.EIOConduitTypes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -26,6 +29,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +41,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2i;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -45,6 +50,7 @@ public record ItemConduit(ResourceLocation texture, Component description, int t
 
     public static final int EXTRACT_FILTER_SLOT = 0;
     public static final int INSERT_FILTER_SLOT = 1;
+    public static final int EXTRACT_UPGRADE_SLOT = 2;
 
     public static final MapCodec<ItemConduit> CODEC = RecordCodecBuilder.mapCodec(builder -> builder
         .group(ResourceLocation.CODEC.fieldOf("texture").forGetter(Conduit::texture),
@@ -147,11 +153,15 @@ public record ItemConduit(ResourceLocation texture, Component description, int t
 
     @Override
     public int getInventorySize() {
-        return 2;
+        return 3;
     }
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
+        if (slot == EXTRACT_UPGRADE_SLOT) {
+            return ExtractSpeedUpgradeItem.isUpgrade(stack);
+        }
+
         return stack.getCapability(EnderIOCapabilities.ITEM_FILTER) != null;
     }
 
@@ -160,6 +170,7 @@ public record ItemConduit(ResourceLocation texture, Component description, int t
         return switch (slot) {
         case EXTRACT_FILTER_SLOT -> new Vector2i(113, 71);
         case INSERT_FILTER_SLOT -> new Vector2i(23, 71);
+        case EXTRACT_UPGRADE_SLOT -> new Vector2i(131, 71);
         default -> throw new IndexOutOfBoundsException();
         };
     }
@@ -178,6 +189,7 @@ public record ItemConduit(ResourceLocation texture, Component description, int t
         return switch (slot) {
             case EXTRACT_FILTER_SLOT -> ConduitLang.ITEM_FILTER_SLOT_TOOLTIP;
             case INSERT_FILTER_SLOT -> ConduitLang.ITEM_FILTER_SLOT_TOOLTIP;
+            case EXTRACT_UPGRADE_SLOT -> ConduitLang.UPGRADE_SLOT_TOOLTIP;
             default -> Component.empty();
         };
     }
@@ -212,5 +224,38 @@ public record ItemConduit(ResourceLocation texture, Component description, int t
         }
 
         return 0;
+    }
+
+    @Override
+    public void addConnectionProbeInformation(ServerLevel level, ConduitBlockConnection connection, ItemStack sample,
+            Consumer<Component> consumer) {
+        var network = connection.node().getNetwork();
+        var config = connection.connectionConfig(ItemConduitConnectionConfig.TYPE);
+
+        List<Component> targets = null;
+        if (config.isExtract() && !config.canExtract(connection.node()::hasRedstoneSignal)) {
+            consumer.accept(ConduitLang.PROBE_EXTRACTION_PAUSED);
+        } else if (config.isExtract()) {
+            targets = ItemConduitTicker.getTargets(network, connection, sample)
+                    .stream()
+                    .map(path -> ConduitProbeInformation.describe(level, path.end(),
+                            path.end().connectionConfig(ItemConduitConnectionConfig.TYPE).priority(), path.length()))
+                    .toList();
+        }
+
+        List<Component> sources = null;
+        if (config.isInsert()) {
+            sources = network.extractConnectionsFrom(connection)
+                    .stream()
+                    // Paths may be stored in either direction.
+                    .map(path -> path.end().equals(connection) ? path.reverse() : path)
+                    .filter(path -> path.end().node().isLoaded() && ItemConduitTicker.getTargets(network, path.end(), sample)
+                            .stream()
+                            .anyMatch(target -> target.end().equals(connection)))
+                    .map(path -> ConduitProbeInformation.describe(level, path.end(), config.priority(), path.length()))
+                    .toList();
+        }
+
+        ConduitProbeInformation.addTargets(consumer, sample.isEmpty() ? null : sample.getHoverName(), targets, sources);
     }
 }

@@ -2,6 +2,7 @@ package com.enderio.enderio.client.content.conduits;
 
 import com.enderio.enderio.client.content.conduits.model.facades.ClientFacadeVisibility;
 import com.enderio.enderio.content.conduits.bundle.ConduitBundleBlockEntity;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
@@ -39,7 +40,8 @@ public class ConduitHighlightEvent {
             BlockPos pos = event.getTarget().getBlockPos();
             Vec3 camPos = event.getCamera().getPosition();
             LevelRenderer.renderShape(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()),
-                    conduit.getShape().getShapeFromHit(event.getTarget().getBlockPos(), event.getTarget()),
+                    conduit.getShape().getShapeFromHit(event.getTarget().getBlockPos(), event.getTarget(),
+                            ConduitDisplay.visibleTo(minecraft.player)),
                     (double) pos.getX() - camPos.x, (double) pos.getY() - camPos.y, (double) pos.getZ() - camPos.z,
                     0.0F, 0.0F, 0.0F, 0.4F);
         }

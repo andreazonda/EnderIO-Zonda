@@ -3,6 +3,7 @@ package com.enderio.enderio.content.conduits.type.redstone;
 import com.enderio.enderio.api.EnderIOCapabilities;
 import com.enderio.enderio.api.conduits.Conduit;
 import com.enderio.enderio.api.conduits.ConduitType;
+import com.enderio.enderio.api.conduits.connection.ConduitBlockConnection;
 import com.enderio.enderio.api.conduits.network.ConduitNetwork;
 import com.enderio.enderio.api.conduits.ticker.ConduitTickerBase;
 import com.enderio.enderio.init.EIOBlocks;
@@ -30,19 +31,7 @@ public class RedstoneConduitTicker extends ConduitTickerBase<RedstoneConduit> {
         for (var channel : network.allChannels()) {
             // Receive input signals.
             for (var extractConnection : network.extractConnections(channel)) {
-                int signal;
-
-                var redstoneExtractFilter = extractConnection.inventory()
-                    .getStackInSlot(RedstoneConduit.EXTRACT_FILTER_SLOT)
-                    .getCapability(EnderIOCapabilities.REDSTONE_EXTRACT_FILTER);
-
-                if (redstoneExtractFilter != null) {
-                    signal = redstoneExtractFilter.getInputSignal(level, extractConnection.connectedBlockPos(),
-                        extractConnection.connectionSide());
-                } else {
-                    signal = level.getSignal(extractConnection.connectedBlockPos(), extractConnection.connectionSide());
-                }
-
+                int signal = getInputSignal(level, extractConnection);
                 if (signal > 0) {
                     context.setSignal(channel, signal);
                 }
@@ -72,5 +61,17 @@ public class RedstoneConduitTicker extends ConduitTickerBase<RedstoneConduit> {
                 node.markDirty();
             }
         }
+    }
+
+    static int getInputSignal(ServerLevel level, ConduitBlockConnection connection) {
+        var filter = connection.inventory()
+            .getStackInSlot(RedstoneConduit.EXTRACT_FILTER_SLOT)
+            .getCapability(EnderIOCapabilities.REDSTONE_EXTRACT_FILTER);
+
+        if (filter != null) {
+            return filter.getInputSignal(level, connection.connectedBlockPos(), connection.connectionSide());
+        }
+
+        return level.getSignal(connection.connectedBlockPos(), connection.connectionSide());
     }
 }

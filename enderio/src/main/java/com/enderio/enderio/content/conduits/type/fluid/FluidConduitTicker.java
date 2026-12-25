@@ -6,6 +6,7 @@ import com.enderio.enderio.api.conduits.connection.ConduitBlockConnection;
 import com.enderio.enderio.api.conduits.connection.path.ConduitConnectionPath;
 import com.enderio.enderio.api.conduits.network.ConduitNetwork;
 import com.enderio.enderio.api.conduits.ticker.ConduitTickerBase;
+import com.enderio.enderio.content.conduits.upgrade.ExtractSpeedUpgradeItem;
 import com.enderio.enderio.init.EIOConduitTypes;
 import com.google.common.collect.Maps;
 import net.minecraft.core.Holder;
@@ -45,7 +46,14 @@ public class FluidConduitTicker extends ConduitTickerBase<FluidConduit> {
                 }
 
                 final var extractConduit = extractConnection.node().conduit(conduitType());
-                final int fluidRate = extractConduit.value().transferRatePerTick() * conduitType().getTickRate(extractConduit);
+                final int tickRate = conduitType().getTickRate(extractConduit);
+                final int conduitRate = extractConduit.value().transferRatePerTick();
+                final int upgradedRate = ExtractSpeedUpgradeItem.getFluidPerTick(
+                    extractConnection.inventory().getStackInSlot(FluidConduit.EXTRACT_UPGRADE_SLOT), conduitRate);
+                final int fluidRate = upgradedRate * tickRate;
+
+                // Upgrades raise the limits of the paths too, or they would do nothing with a single target.
+                final int bonusRate = Math.max(0, upgradedRate - conduitRate);
 
                 int remaining = fluidRate;
 
@@ -55,14 +63,14 @@ public class FluidConduitTicker extends ConduitTickerBase<FluidConduit> {
                     }
 
                     FluidStack fluid = extractHandler.getFluidInTank(i);
-                    remaining = doFluidTransfer(fluid, remaining, extractConnection, insertPaths, insertedPerPath);
+                    remaining = doFluidTransfer(fluid, remaining, extractConnection, insertPaths, insertedPerPath, tickRate, bonusRate);
                 }
             }
         }
     }
 
     private int doFluidTransfer(FluidStack fluid, int maxTransfer, ConduitBlockConnection extractConnection,
-        List<ConduitConnectionPath> insertPaths, Map<ConduitConnectionPath, Integer> insertedPerPath) {
+        List<ConduitConnectionPath> insertPaths, Map<ConduitConnectionPath, Integer> insertedPerPath, int tickRate, int bonusRate) {
         var extractHandler = Objects
             .requireNonNull(extractConnection.getSidedCapability(Capabilities.FluidHandler.BLOCK));
 
@@ -85,10 +93,27 @@ public class FluidConduitTicker extends ConduitTickerBase<FluidConduit> {
             }
         }
 
+        // Get node data for round robin index and connection config
+        var nodeData = extractConnection.node().getOrCreateNodeData(EIOConduitTypes.NodeData.FLUID.get());
+        var connectionConfig = extractConnection.connectionConfig(EIOConduitTypes.ConnectionTypes.FLUID.get());
+
+        int startingIndex = 0;
+        if (connectionConfig.isRoundRobin()) {
+            startingIndex = nodeData.getIndex(extractConnection.connectionSide()) % insertPaths.size();
+        }
+
         // Insert into any available blocks
-        for (var insertPath : insertPaths) {
+        for (int i = startingIndex; i < startingIndex + insertPaths.size(); i++) {
+            int insertIndex = i % insertPaths.size();
+            var insertPath = insertPaths.get(insertIndex);
             var insertConnection = insertPath.end();
-            final int maxInsertSpeed = insertPath.property(FluidConduit.PATH_MAX_TRANSFER_RATE);
+
+            // Prevent self-feeding
+            if (isForbiddenSelfFeed(extractConnection, insertConnection)) {
+                continue;
+            }
+
+            final int maxInsertSpeed = (insertPath.property(FluidConduit.PATH_MAX_TRANSFER_RATE) + bonusRate) * tickRate;
 
             // Calculate remaining 'speed' for this path
             int remaining = maxInsertSpeed - insertedPerPath.getOrDefault(insertPath, 0);
@@ -104,9 +129,7 @@ public class FluidConduitTicker extends ConduitTickerBase<FluidConduit> {
             var fluidToInsert = extractedFluid.copy();
 
             // Limit to path's max speed
-            if (fluidToInsert.getAmount() > remaining) {
-                fluidToInsert.setAmount(remaining);
-            }
+            fluidToInsert.setAmount(Math.min(fluidToInsert.getAmount(), Math.min(remaining, maxTransfer)));
 
             // Test fluid against insert filter.
             var insertFilter = insertConnection.inventory()
@@ -130,11 +153,70 @@ public class FluidConduitTicker extends ConduitTickerBase<FluidConduit> {
             // Store the amount transferred in this path
             insertedPerPath.compute(insertPath, (k, v) -> v == null ? transferredFluid.getAmount() : v + transferredFluid.getAmount());
 
+            if (connectionConfig.isRoundRobin() && !transferredFluid.isEmpty()) {
+                nodeData.setIndex(extractConnection.connectionSide(), insertIndex + 1);
+            }
+
             if (maxTransfer <= 0) {
                 break;
             }
         }
 
         return maxTransfer;
+    }
+
+    /**
+     * Find where a fluid would be sent.
+     *
+     * @param fluid the fluid to test, or an empty stack to get the targets for any fluid.
+     * @return the possible targets, starting with the preferred target.
+     */
+    static List<ConduitConnectionPath> getTargets(ConduitNetwork network, ConduitBlockConnection extractConnection, FluidStack fluid) {
+        var paths = network.insertConnectionsFrom(extractConnection)
+            .stream()
+            .filter(path -> path.end().node().isLoaded() && !isForbiddenSelfFeed(extractConnection, path.end()))
+            .toList();
+        if (fluid.isEmpty()) {
+            return paths;
+        }
+
+        var extractFilter = extractConnection.inventory()
+            .getStackInSlot(FluidConduit.EXTRACT_FILTER_SLOT)
+            .getCapability(EnderIOCapabilities.FLUID_FILTER);
+        var extractHandler = extractConnection.getSidedCapability(Capabilities.FluidHandler.BLOCK);
+        if (extractFilter != null && (extractHandler == null || extractFilter.test(extractHandler, fluid).isEmpty())) {
+            return List.of();
+        }
+
+        return paths.stream().filter(path -> canInsert(path.end(), fluid)).toList();
+    }
+
+    private static boolean canInsert(ConduitBlockConnection connection, FluidStack fluid) {
+        var target = connection.getSidedCapability(Capabilities.FluidHandler.BLOCK);
+        if (target == null) {
+            return false;
+        }
+
+        var filter = connection.inventory()
+            .getStackInSlot(FluidConduit.INSERT_FILTER_SLOT)
+            .getCapability(EnderIOCapabilities.FLUID_FILTER);
+        if (filter != null && filter.test(target, fluid).isEmpty()) {
+            return false;
+        }
+
+        // Full tanks still count, as they may have space later.
+        for (int i = 0; i < target.getTanks(); i++) {
+            var stored = target.getFluidInTank(i);
+            if (target.isFluidValid(i, fluid) && (stored.isEmpty() || FluidStack.isSameFluidSameComponents(stored, fluid))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean isForbiddenSelfFeed(ConduitBlockConnection extractConnection, ConduitBlockConnection insertConnection) {
+        return extractConnection.equals(insertConnection)
+            && !extractConnection.connectionConfig(EIOConduitTypes.ConnectionTypes.FLUID.get()).isSelfFeed();
     }
 }

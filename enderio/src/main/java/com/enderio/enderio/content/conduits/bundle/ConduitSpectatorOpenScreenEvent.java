@@ -1,5 +1,6 @@
 package com.enderio.enderio.content.conduits.bundle;
 
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.content.conduits.menu.ConduitMenu;
 import com.enderio.enderio.init.EIOBlocks;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +33,7 @@ public class ConduitSpectatorOpenScreenEvent {
             if (level.getBlockEntity(pos) instanceof ConduitBundleBlockEntity conduitBundle) {
                 // TODO: The connection shouldn't include the plate.. if we hit the plate open
                 // the first conduit?
-                var conduitConnection = conduitBundle.getShape().getConnectionFromHit(pos, hit);
+                var conduitConnection = conduitBundle.getShape().getConnectionFromHit(pos, hit, ConduitDisplay.visibleTo(event.getEntity()));
 
                 if (conduitConnection != null) {
                     if (conduitBundle.canOpenScreen(conduitConnection.getSecond(), conduitConnection.getFirst())) {

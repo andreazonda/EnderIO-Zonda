@@ -19,6 +19,8 @@ public class EnderItemFilterMenu extends AbstractFilterMenu<EnderItemFilter> {
 
     public static final int IS_INVERTED_BUTTON_ID = 1;
     public static final int SHOULD_COMPARE_COMPONENTS_BUTTON_ID = 2;
+    public static final int SHOULD_MATCH_TAGS_BUTTON_ID = 3;
+    public static final int IS_STICKY_BUTTON_ID = 4;
 
     public final EnderItemFilterItem.Type type;
 
@@ -27,6 +29,8 @@ public class EnderItemFilterMenu extends AbstractFilterMenu<EnderItemFilter> {
 
     private final BoolSyncSlot isInvertedSyncSlot;
     private final BoolSyncSlot shouldCompareComponentsSyncSlot;
+    private final BoolSyncSlot shouldMatchTagsSyncSlot;
+    private final BoolSyncSlot isStickySyncSlot;
 
     @Nullable
     private final EnumSyncSlot<DamageFilterMode> damageFilterSyncSlot;
@@ -39,6 +43,8 @@ public class EnderItemFilterMenu extends AbstractFilterMenu<EnderItemFilter> {
 
         this.isInvertedSyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().isDenyList()));
         this.shouldCompareComponentsSyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().shouldCompareComponents()));
+        this.shouldMatchTagsSyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().shouldMatchTags()));
+        this.isStickySyncSlot = addSyncSlot(BoolSyncSlot.readOnly(() -> getFilter().isSticky()));
 
         if (this.type.canFilterByDamage()) {
             this.damageFilterSyncSlot = addUpdatableSyncSlot(EnumSyncSlot.simple(DamageFilterMode.class,
@@ -46,8 +52,7 @@ public class EnderItemFilterMenu extends AbstractFilterMenu<EnderItemFilter> {
                             .damageFilterMode(),
                     (mode) -> modifyFilterStack(stack -> {
                         var filter = stack.getOrDefault(EIODataComponents.ITEM_FILTER, EnderItemFilter.EMPTY);
-                        stack.set(EIODataComponents.ITEM_FILTER, new EnderItemFilter(filter.matches(),
-                                filter.isDenyList(), filter.shouldCompareComponents(), mode));
+                        stack.set(EIODataComponents.ITEM_FILTER, filter.withDamageFilterMode(mode));
                         return stack;
                     })));
         } else {
@@ -71,6 +76,8 @@ public class EnderItemFilterMenu extends AbstractFilterMenu<EnderItemFilter> {
 
         this.isInvertedSyncSlot = addSyncSlot(BoolSyncSlot.standalone());
         this.shouldCompareComponentsSyncSlot = addSyncSlot(BoolSyncSlot.standalone());
+        this.shouldMatchTagsSyncSlot = addSyncSlot(BoolSyncSlot.standalone());
+        this.isStickySyncSlot = addSyncSlot(BoolSyncSlot.standalone());
 
         if (this.type.canFilterByDamage()) {
             this.damageFilterSyncSlot = addUpdatableSyncSlot(EnumSyncSlot.standalone(DamageFilterMode.class));
@@ -103,6 +110,14 @@ public class EnderItemFilterMenu extends AbstractFilterMenu<EnderItemFilter> {
 
     public boolean shouldCompareComponents() {
         return shouldCompareComponentsSyncSlot.get();
+    }
+
+    public boolean shouldMatchTags() {
+        return shouldMatchTagsSyncSlot.get();
+    }
+
+    public boolean isSticky() {
+        return isStickySyncSlot.get();
     }
 
     public DamageFilterMode damageFilterMode() {
@@ -144,17 +159,23 @@ public class EnderItemFilterMenu extends AbstractFilterMenu<EnderItemFilter> {
             matches.set(slotIndex, stack);
 
             // Set the new filter
-            return new EnderItemFilter(matches, filter.isDenyList(), filter.shouldCompareComponents(), filter.damageFilterMode());
+            return filter.withMatches(matches);
         });
     }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id == IS_INVERTED_BUTTON_ID) {
-            modifyFilter(filter -> new EnderItemFilter(filter.matches(), !filter.isDenyList(), filter.shouldCompareComponents(), filter.damageFilterMode()));
+            modifyFilter(filter -> filter.withDenyList(!filter.isDenyList()));
             return true;
         } else if (id == SHOULD_COMPARE_COMPONENTS_BUTTON_ID && type.canMatchComponents()) {
-            modifyFilter(filter -> new EnderItemFilter(filter.matches(), filter.isDenyList(), !filter.shouldCompareComponents(), filter.damageFilterMode()));
+            modifyFilter(filter -> filter.withCompareComponents(!filter.shouldCompareComponents()));
+            return true;
+        } else if (id == SHOULD_MATCH_TAGS_BUTTON_ID && type.canMatchTags()) {
+            modifyFilter(filter -> filter.withMatchTags(!filter.shouldMatchTags()));
+            return true;
+        } else if (id == IS_STICKY_BUTTON_ID && type.canBeSticky()) {
+            modifyFilter(filter -> filter.withSticky(!filter.isSticky()));
             return true;
         }
 

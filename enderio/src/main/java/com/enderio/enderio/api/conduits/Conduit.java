@@ -3,6 +3,7 @@ package com.enderio.enderio.api.conduits;
 import com.enderio.enderio.api.EnderIORegistries;
 import com.enderio.enderio.api.conduits.bundle.ConduitBundle;
 import com.enderio.enderio.api.conduits.bundle.SlotType;
+import com.enderio.enderio.api.conduits.connection.ConduitBlockConnection;
 import com.enderio.enderio.api.conduits.connection.ConnectionReader;
 import com.enderio.enderio.api.conduits.connection.config.ConnectionConfig;
 import com.enderio.enderio.api.conduits.connection.path.ConnectionPathPropertyConsumer;
@@ -21,6 +22,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -295,6 +297,33 @@ public interface Conduit<TConduit extends Conduit<TConduit, TConnectionConfig>, 
      */
     default boolean showDebugTooltip() {
         return false;
+    }
+
+    // endregion
+
+    // region Conduit Probe
+
+    /**
+     * Describe the state of the network, for a player using a Conduit Probe.
+     * @param node the node that is being probed.
+     * @param consumer accepts one line of text at a time.
+     */
+    @ApiStatus.Experimental
+    @ApiStatus.AvailableSince("8.2.16")
+    default void addNetworkProbeInformation(ServerLevel level, ConduitNode node, Consumer<Component> consumer) {
+    }
+
+    /**
+     * Describe the connection to a block, for a player using a Conduit Probe.
+     * @param connection the connection that is being probed.
+     * @param sample the item in the player's other hand, or an empty stack.
+     * If it's something the conduit can transfer, the description should be about how this item is handled.
+     * @param consumer accepts one line of text at a time.
+     */
+    @ApiStatus.Experimental
+    @ApiStatus.AvailableSince("8.2.16")
+    default void addConnectionProbeInformation(ServerLevel level, ConduitBlockConnection connection, ItemStack sample,
+            Consumer<Component> consumer) {
     }
 
     // endregion

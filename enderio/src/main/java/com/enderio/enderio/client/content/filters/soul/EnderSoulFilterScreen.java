@@ -5,6 +5,7 @@ import com.enderio.core.client.gui.widgets.IconButton;
 import com.enderio.core.client.gui.widgets.ToggleIconButton;
 import com.enderio.enderio.EnderIO;
 import com.enderio.enderio.api.soul.Soul;
+import com.enderio.enderio.client.content.filters.item.ItemFilterButtons;
 import com.enderio.enderio.content.filters.AbstractFilterMenu;
 import com.enderio.enderio.content.filters.FiltersLang;
 import com.enderio.enderio.content.filters.soul.EnderSoulFilterMenu;
@@ -90,6 +91,9 @@ public class EnderSoulFilterScreen extends EnderContainerScreen<EnderSoulFilterM
                         (b) -> handleButtonPress(EnderSoulFilterMenu.IS_INVERTED_BUTTON_ID)));
 
         xPos -= 18;
+
+        addRenderableWidget(ItemFilterButtons.sticky(xPos, yPos, getMenu()::isSticky,
+                () -> handleButtonPress(EnderSoulFilterMenu.IS_STICKY_BUTTON_ID)));
     }
 
     @Override

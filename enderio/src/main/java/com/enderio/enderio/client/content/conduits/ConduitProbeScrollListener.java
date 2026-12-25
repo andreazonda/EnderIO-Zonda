@@ -1,5 +1,6 @@
 package com.enderio.enderio.client.content.conduits;
 
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.content.conduits.probe.ConduitProbeItem;
 import com.enderio.enderio.init.EIOItems;
 import net.minecraft.client.Minecraft;
@@ -26,6 +27,11 @@ public class ConduitProbeScrollListener {
             ItemStack mainHandStack = player.getMainHandItem();
             if (mainHandStack.is(EIOItems.CONDUIT_PROBE)) {
                 ConduitProbeItem.switchState(player, mainHandStack);
+                event.setCanceled(true);
+            } else if (mainHandStack.is(EIOItems.YETA_WRENCH)) {
+                // Matches the direction of the hotbar.
+                double delta = event.getScrollDeltaY() != 0 ? event.getScrollDeltaY() : -event.getScrollDeltaX();
+                ConduitDisplay.cycle(player, mainHandStack, delta < 0);
                 event.setCanceled(true);
             }
         }

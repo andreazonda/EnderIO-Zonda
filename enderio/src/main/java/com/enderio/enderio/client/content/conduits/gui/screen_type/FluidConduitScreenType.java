@@ -75,20 +75,17 @@ public class FluidConduitScreenType extends IOConduitScreenType<FluidConduitConn
                 () -> dataAccess.getConnectionConfig().extractChannel(),
                 value -> dataAccess.updateConnectionConfig(config -> config.withExtractChannel(value)));
 
-        // TODO: Could be good fluid conduit features?
-        /*
-         * // Round robin screen.addToggleButton(90 + 16 + 4, 20, 16, 16,
-         * ConduitLang.ROUND_ROBIN_ENABLED, ConduitLang.ROUND_ROBIN_DISABLED,
-         * ICON_ROUND_ROBIN_ENABLED, ICON_ROUND_ROBIN_DISABLED, () ->
-         * dataAccess.getConnectionConfig().isRoundRobin(), value ->
-         * dataAccess.updateConnectionConfig(config -> config.withIsRoundRobin(value)));
-         *
-         * // Self feed screen.addToggleButton(90 + (16 + 4) * 2, 20, 16, 16,
-         * ConduitLang.SELF_FEED_ENABLED, ConduitLang.SELF_FEED_DISABLED,
-         * ICON_SELF_FEED_ENABLED, ICON_SELF_FEED_DISABLED, () ->
-         * dataAccess.getConnectionConfig().isSelfFeed(), value ->
-         * dataAccess.updateConnectionConfig(config -> config.withIsSelfFeed(value)));
-         */
+        // Round robin
+        screen.addToggleButton(startX + 16 + 4, startY + 20, 16, 16, ConduitLang.ROUND_ROBIN_ENABLED,
+                ConduitLang.ROUND_ROBIN_DISABLED, ICON_ROUND_ROBIN_ENABLED, ICON_ROUND_ROBIN_DISABLED,
+                () -> dataAccess.getConnectionConfig().isRoundRobin(),
+                value -> dataAccess.updateConnectionConfig(config -> config.withIsRoundRobin(value)));
+
+        // Self feed
+        screen.addToggleButton(startX + (16 + 4) * 2, startY + 20, 16, 16, ConduitLang.SELF_FEED_ENABLED,
+                ConduitLang.SELF_FEED_DISABLED, ICON_SELF_FEED_ENABLED, ICON_SELF_FEED_DISABLED,
+                () -> dataAccess.getConnectionConfig().isSelfFeed(),
+                value -> dataAccess.updateConnectionConfig(config -> config.withIsSelfFeed(value)));
 
         // Redstone control
         var redstoneChannelWidget = screen.addColorPicker(startX + 16 + 4, startY + 40, ConduitLang.REDSTONE_CHANNEL,

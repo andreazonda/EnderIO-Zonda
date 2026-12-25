@@ -59,6 +59,16 @@ public class LimitedItemFilterScreen extends EnderContainerScreen<LimitedItemFil
                 (b) -> b ? FiltersLang.FILTER_MATCH_COMPONENTS : FiltersLang.FILTER_IGNORE_COMPONENTS,
                 getMenu()::shouldCompareComponents,
                 (b) -> handleButtonPress(LimitedItemFilterMenu.SHOULD_COMPARE_COMPONENTS_BUTTON_ID)));
+
+        xPos -= 18;
+
+        addRenderableWidget(ItemFilterButtons.matchTags(xPos, yPos, getMenu()::shouldMatchTags,
+                () -> handleButtonPress(LimitedItemFilterMenu.SHOULD_MATCH_TAGS_BUTTON_ID)));
+
+        xPos -= 18;
+
+        addRenderableWidget(ItemFilterButtons.sticky(xPos, yPos, getMenu()::isSticky,
+                () -> handleButtonPress(LimitedItemFilterMenu.IS_STICKY_BUTTON_ID)));
     }
 
     @Override

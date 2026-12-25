@@ -25,4 +25,14 @@ public interface ItemFilter {
     default ItemStack test(ItemStack stack, @Nullable ItemFilterContext targetContext) {
         return test(targetContext == null ? null : targetContext.target(), stack);
     }
+
+    /**
+     * Sticky filters claim the items they match. When used as an insert filter, matching items are only sent to targets
+     * with a sticky filter that matches them, regardless of the priority of any other target.
+     * @return whether this filter is sticky.
+     */
+    @ApiStatus.AvailableSince("8.2.16")
+    default boolean isSticky() {
+        return false;
+    }
 }

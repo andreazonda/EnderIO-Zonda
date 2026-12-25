@@ -1,7 +1,9 @@
 package com.enderio.enderio.foundation.network;
 
 import com.enderio.enderio.api.EnderIOCapabilities;
+import com.enderio.enderio.api.EnderIORegistries;
 import com.enderio.enderio.content.conduits.bundle.ConduitBundleBlockEntity;
+import com.enderio.enderio.content.conduits.display.ConduitDisplay;
 import com.enderio.enderio.content.conduits.menu.ConduitMenu;
 import com.enderio.enderio.content.conduits.probe.ConduitProbeItem;
 import com.enderio.enderio.content.filters.redstone.DoubleRedstoneChannel;
@@ -10,6 +12,7 @@ import com.enderio.enderio.content.filters.redstone.RedstoneTimerFilter;
 import com.enderio.enderio.foundation.network.packets.ServerboundCountFilterPacket;
 import com.enderio.enderio.foundation.network.packets.ServerboundDoubleChannelPacket;
 import com.enderio.enderio.foundation.network.packets.ServerboundOpenConduitFilterMenu;
+import com.enderio.enderio.foundation.network.packets.ServerboundSetDisplayedConduitTypePacket;
 import com.enderio.enderio.foundation.network.packets.ServerboundSyncProbeStatePacket;
 import com.enderio.enderio.foundation.network.packets.ServerboundTimerFilterPacket;
 import com.enderio.enderio.init.EIOItems;
@@ -70,6 +73,17 @@ public class ConduitServerPayloadHandler {
                         && menu.stillValid(context.player())) {
                     menu.tryOpenFilterMenu(packet.slot());
                 }
+            }
+        });
+    }
+
+    public void handle(ServerboundSetDisplayedConduitTypePacket packet, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            ItemStack heldStack = context.player().getMainHandItem();
+
+            // Sanity check before updating item
+            if (heldStack.is(EIOItems.YETA_WRENCH)) {
+                ConduitDisplay.setDisplayedType(heldStack, packet.conduitType().map(EnderIORegistries.CONDUIT_TYPE::get).orElse(null));
             }
         });
     }

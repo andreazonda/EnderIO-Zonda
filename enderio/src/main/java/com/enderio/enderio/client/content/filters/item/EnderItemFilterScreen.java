@@ -91,6 +91,18 @@ public class EnderItemFilterScreen extends EnderContainerScreen<EnderItemFilterM
                         (b) -> handleButtonPress(EnderItemFilterMenu.IS_INVERTED_BUTTON_ID)));
 
         xPos -= 18;
+
+        if (getMenu().type.canMatchTags()) {
+            addRenderableWidget(ItemFilterButtons.matchTags(xPos, yPos, getMenu()::shouldMatchTags,
+                    () -> handleButtonPress(EnderItemFilterMenu.SHOULD_MATCH_TAGS_BUTTON_ID)));
+
+            xPos -= 18;
+        }
+
+        if (getMenu().type.canBeSticky()) {
+            addRenderableWidget(ItemFilterButtons.sticky(xPos, yPos, getMenu()::isSticky,
+                    () -> handleButtonPress(EnderItemFilterMenu.IS_STICKY_BUTTON_ID)));
+        }
     }
 
     @Override
