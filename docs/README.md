@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> This is **EnderIO Zonda**, an unofficial fork of [Ender IO](https://github.com/Team-EnderIO/EnderIO) that brings back the conduit features of 1.12.2.
+> See the [changelog](../CHANGELOG.md) for everything it adds, and [download it here](https://github.com/andreazonda/EnderIO-Zonda/releases).
+> It is not affiliated with Team EnderIO: please report problems with this version [here](https://github.com/andreazonda/EnderIO-Zonda/issues).
+> The rest of this page comes from the official project.
+
 <!-- Template credit: https://github.com/othneildrew/Best-README-Template -->
 
 <!-- PROJECT LOGO -->
