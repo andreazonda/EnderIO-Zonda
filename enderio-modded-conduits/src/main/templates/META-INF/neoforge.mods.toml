@@ -1,15 +1,15 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
-issueTrackerURL="https://github.com/Team-EnderIO/EnderIO/issues"
+issueTrackerURL="https://github.com/andreazonda/EnderIO-Zonda/issues"
 license="CC0"
 
 [[mods]]
 modId="enderio_modded_conduits"
 version="${mod_version}"
-displayName="Ender IO - Modded Conduits"
+displayName="EnderIO Zonda - Modded Conduits"
 authors="CrazyPants, tterrag, HenryLoenwind, MatthiasM, CyanideX, EpicSquid, Rover656, HypherionSA, liliandev, Ferri_Arnus, dphaldes"
 description="Adds Mekanism, AE2 and Refined Storage Conduits."
-displayURL="https://enderio.com/"
+displayURL="https://github.com/andreazonda/EnderIO-Zonda"
 logoFile="logo.png"
 
 [[dependencies.enderio_modded_conduits]]
